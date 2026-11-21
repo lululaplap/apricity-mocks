@@ -197,10 +197,13 @@ main:focus { outline: none; }
 .seg button[aria-pressed="true"] { background: var(--blue); color: var(--page); }
 .choose { margin: 16px 0 0; font-size: 1.125rem; font-weight: 600; }
 .opts { list-style: none; margin: 0; padding: 0; }
-.extra {
-  display: inline-block; margin-left: 8px; padding: 3px 10px 1px; border: 1px solid var(--ink); border-radius: 999px;
-  color: var(--ink); font-size: 0.875rem; letter-spacing: 0.08em; white-space: nowrap; vertical-align: 0.05em;
+.extra, .supp {
+  display: inline-block; margin-left: 8px; padding: 3px 10px 1px; border: 1.5px solid var(--blue); border-radius: 999px;
+  color: var(--blue); font-size: 0.875rem; font-weight: 600; letter-spacing: 0.06em; white-space: nowrap; vertical-align: 0.1em;
 }
+/* A dish's supplement, and the cheese course's optional supplement: a blue tag on its own line, under the dish or heading. */
+.extra, .supp { display: table; margin: 8px 0 0; }
+.supp { letter-spacing: 0.03em; }
 .opts li { padding: 12px 0; font-weight: 600; }
 .opts li + li { padding-top: 4px; }
 .opts .or {
@@ -608,7 +611,7 @@ details dd { margin: 0; }
         courses += '<h3 class="caps course">' + esc(g.title) + extra + "</h3>";
         if (dishes.length) courses += '<ul class="opts">' + (dishes.length > 1 ? plantFilter(dishes) : dishes).map(function (r, i) {
           // "or" between a course's dishes makes the choice obvious, and is read out by screen readers too.
-          return "<li>" + (i ? '<span class="or">or </span>' : "") + esc(r.dish) + codes(r.allergens) + (r.supplement ? ' <span class="codes">' + esc(money(r.supplement)) + " supplement</span>" : "") + "</li>";
+          return "<li>" + (i ? '<span class="or">or </span>' : "") + esc(r.dish) + codes(r.allergens) + (r.supplement ? ' <span class="supp">' + esc(money(r.supplement)) + " supplement</span>" : "") + "</li>";
         }).join("") + "</ul>";
         // The sides (priced rows below the courses) open from a drop-down under the main course.
         if (/main/i.test(g.title) && courses.indexOf(SIDES) < 0) courses += SIDES;
