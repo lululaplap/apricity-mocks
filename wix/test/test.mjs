@@ -132,7 +132,12 @@ await test("website text: the pages' own formatting, from the sheet", async () =
   const items = (m) => Object.values(data.db.MenuItems).filter((r) => r.menu === m).sort((a, b) => a.sortOrder - b.sortOrder);
   const prices = Object.values(data.db.TastingPrices);
   const alc = alacarteHtml(items("alacarte"));
-  assert.ok(alc.includes('<span style="font-size:10px;">V, D</span> £17'), "allergen codes at 10px, then the price");
+  assert.ok(alc.includes('<span style="font-size:14px;">V, D</span> £17'), "allergen codes at 14px, then the price");
+  for (const html of [alc]) {
+    assert.ok(!/font-size:(1[0-3]|[0-9])px/.test(html), "nothing under 14px");
+    assert.ok(!/brandon-grot-w0\d-light/.test(html), "no thin Brandon Light");
+    assert.ok(/<h2 /.test(html), "real headings");
+  }
   assert.ok(alc.includes(">STARTERS<") && alc.includes("TODAY’S SPECIAL"));
   const t = tastingHtml(items("tasting"), prices);
   assert.ok(t.includes("5-Course Tasting Menu £85") && t.includes("(Lunch &amp; early evening special £65*)"));
@@ -141,6 +146,8 @@ await test("website text: the pages' own formatting, from the sheet", async () =
   assert.ok(kidsHtml(items("kids"), prices).includes("5-Course Culinary Kids&#39; Tasting Menu £36"));
   assert.ok(drinksHtml(items("drinks"), ["Cocktails"], { Cocktails: "Today’s cocktails" }).includes("TODAY’S COCKTAILS"));
   assert.deepEqual(trailingCodes("or yellow pea hummus, chilli (P-B)"), { text: "or yellow pea hummus, chilli", codes: "P-B" });
+  const kept = keep('<p style="font-size:12px; line-height:normal;"><span style="font-family:brandon-grot-w01-light,sans-serif;">Booking Terms</span></p>', { from: "Booking Terms" }).tail;
+  assert.ok(kept.includes("font-size:14px") && kept.includes("league-spartan") && kept.includes("line-height:1.4em") && kept.includes("Booking Terms"), kept);
   const own = keep('<p class="font_8">Intro</p><p class="font_8">TO FINISH</p><p class="font_8">x</p><p class="font_8">OUR FAVOURITE SPIRITS</p><p>y</p>', { before: "TO FINISH", from: "OUR FAVOURITE SPIRITS" });
   assert.ok(own.head.includes("Intro") && !own.head.includes("TO FINISH") && own.tail.startsWith('<p class="font_8">OUR FAVOURITE'));
 });
