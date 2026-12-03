@@ -15,7 +15,7 @@ export const TABS = {
   tasting: "1307369044",
   kids: "1728861107",
   tastingPrices: "1503099288",
-  footer: ""
+  footer: "564008384"
 };
 export function tabUrl(gid) { return SHEET + "?gid=" + gid + "&single=true&output=csv"; }
 

@@ -165,16 +165,37 @@ export function drinksHtml(items, sections, headings = {}, gaps = {}) {
   return out.join("\n");
 }
 
+// ---------- the notes at the end of each page ----------
+// The Footer tab's notes (Apriciation, the charity), and on Drinks the tab's Note rows first (the spirits serve, the
+// Belu water): centred, 14px, as the notes boxes are today, in the menu's colours.
+const NOTE = "text-align:center; font-size:14px; line-height:1.4em;";
+function footerNote(n) {
+  let text = esc(n.text);
+  if (n.linkText && n.link && text.indexOf(esc(n.linkText)) > -1)
+    text = text.replace(esc(n.linkText), '<a href="' + esc(n.link) + '" target="_blank" style="color:#034852; text-decoration:underline;">' + esc(n.linkText) + "</a>");
+  return p(NOTE, (n.heading ? bold(esc(n.heading)) + regular(" - ") : "") + regular(text));
+}
+export function notesHtml(footer, notes = []) {
+  const out = [];
+  notes.forEach((r) => {
+    out.push(p(NOTE, regular(esc(r.item) + (r.price ? " " + esc(r.price) : ""))));
+    if (r.description) out.push(p(NOTE, regular(esc(r.description))));
+    out.push(blank(NOTE));
+  });
+  footer.slice().sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0)).forEach((n, i) => { if (i) out.push(blank(NOTE)); out.push(footerNote(n)); });
+  return out.join("\n");
+}
+
 // ---------- keeping a box's own text ----------
 // Splits a text box's HTML into paragraphs, so text that isn't in the sheet (the kids' booking terms, the
 // non-alcoholic pairing blurb) can be kept: everything before the paragraph starting `before`, and everything from
-// the paragraph starting `from`.
-const plain = (h) => h.replace(/<[^>]+>/g, "").replace(/&nbsp;| /g, " ").replace(/&rsquo;/g, "’").replace(/&amp;/g, "&").replace(/[​\s]+/g, " ").trim().toUpperCase();
+// the paragraph starting `from` (either can be a list of starts).
+const plain = (h) => h.replace(/<[^>]+>/g, "").replace(/&nbsp;|\u00a0/g, " ").replace(/&rsquo;|&lsquo;|&#39;/g, "'").replace(/&amp;/g, "&").replace(/[\u200b\s]+/g, " ").trim().replace(/^['\u2018\u2019"]+/, "").replace(/\u2019/g, "'").toUpperCase();
 export function paragraphs(html) {
   return (String(html || "").match(/<(p|h[1-6]|ul|ol)\b[\s\S]*?<\/\1>/g) || []);
 }
 export function keep(html, { before, from } = {}) {
-  const ps = paragraphs(html), at = (m) => m ? ps.findIndex((x) => plain(x).indexOf(m.toUpperCase()) === 0) : -1;
+  const ps = paragraphs(html), at = (m) => m ? ps.findIndex((x) => [].concat(m).some((one) => plain(x).indexOf(one.toUpperCase()) === 0)) : -1;
   const b = at(before), f = at(from);
   return { head: b > 0 ? readable(ps.slice(0, b).join("\n")) : "", tail: f > -1 ? readable(ps.slice(f).join("\n")) : "" };
 }
@@ -194,6 +215,6 @@ export function readable(html) {
     .replace(/line-height:\s*normal/g, "line-height:1.4em")
     .replace(/color:\s*(#000000|#000|rgb\(0,\s*0,\s*0\))/g, "color:#3A3A3A")
     .replace(/font-weight:\s*bold/g, "font-weight:500; color:#034852")
-    .replace(/font-family:\s*brandon-grot-w0\d-light,\s*sans-serif;?/g, FONT)
+    .replace(/font-family:\s*brandon-grot-w0\d-light(,\s*brandon-grot-w0\d-light)*,\s*sans-serif;?/g, FONT)
     .replace(/font-size:\s*(\d+(?:\.\d+)?)px/g, (m, n) => (+n < 14 ? MIN.slice(0, -1) : m));
 }

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import * as core from "../backend/menuCore.js";
 import { menuModel, tastingModel, footerHtml } from "../public/menuModel.js";
-import { alacarteHtml, tastingHtml, kidsHtml, drinksHtml, keep, trailingCodes } from "./menuText.node.mjs";
+import { alacarteHtml, tastingHtml, kidsHtml, drinksHtml, notesHtml, keep, trailingCodes } from "./menuText.node.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), sheets = path.join(here, "..", "..", "sheets");
 const local = { drinks: "drinks", alacarte: "alacarte", tasting: "tasting", kids: "kids", tastingPrices: "tasting-prices", footer: "footer" };
@@ -31,7 +31,7 @@ function fakeData() {
     async bulkRemove(c, ids) { ids.forEach((id) => { delete table(c)[id]; }); }
   };
 }
-const tabsAll = Object.assign({}, core.TABS, { footer: "f" });
+const tabsAll = Object.assign({}, core.TABS);
 const byGid = Object.fromEntries(Object.entries(tabsAll).map(([t, g]) => [g, t]));
 const fromLocal = async (url) => read(byGid[new URL(url).searchParams.get("gid")]);
 
@@ -161,6 +161,17 @@ await test("a collection that won't take rows yet is reported, and the other men
   const report = await core.sync(fromLocal, data, tabsAll);
   assert.ok(report.errors.some((e) => /tastingPrices: couldn't save to TastingPrices/.test(e)), JSON.stringify(report.errors));
   assert.ok(Object.values(data.db.MenuItems).some((r) => r.menu === "drinks"));
+});
+
+await test("website notes: the Footer tab, and Drinks' Note rows first", async () => {
+  const data = fakeData(); await core.sync(fromLocal, data, tabsAll);
+  const foot = Object.values(data.db.MenuFooter), notes = Object.values(data.db.MenuItems).filter((r) => r.menu === "drinks" && r.kind === "note");
+  const html = notesHtml(foot, notes), words = html.replace(/<[^>]+>/g, "");
+  assert.ok(words.indexOf("Belu") > -1 && words.indexOf("Belu") < words.indexOf("Apriciation") && words.indexOf("Apriciation") < words.indexOf("City Harvest"));
+  assert.ok(html.includes('<a href="https://www.cityharvest.org.uk/" target="_blank"'));
+  assert.ok(!/font-size:(1[0-3]|[0-9])px/.test(html));
+  const kept = keep("<p>KEY</p><p>&#39;Apriciation&#39; - old</p><p>old charity</p>", { before: ["APRICIATION"] });
+  assert.equal(kept.head.replace(/<[^>]+>/g, ""), "KEY", "the allergen key above the notes is kept, quotes before Apriciation ignored");
 });
 
 // The live sheet, if this machine can reach it.

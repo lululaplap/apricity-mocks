@@ -2,7 +2,7 @@
 // The element IDs it fills are listed in wix/README.md; an element a page doesn't have is skipped.
 import wixData from "wix-data";
 import { menuModel, tastingModel, footerHtml } from "public/menuModel";
-import { alacarteHtml, tastingHtml, kidsHtml, drinksHtml, keep } from "public/menuText";
+import { alacarteHtml, tastingHtml, kidsHtml, drinksHtml, notesHtml, keep } from "public/menuText";
 
 const BLUE = "#034852", PEACH = "#F9C6BA";
 
@@ -163,4 +163,14 @@ export async function writeDrinks(boxes) {
   const listed = [].concat(...boxes.map((b) => b.sections));
   const extra = [...new Set(items.filter((r) => r.kind === "item" && listed.indexOf(r.section) < 0).map((r) => r.section))];
   boxes.forEach((b) => write(b.box, drinksHtml(items, b.rest ? b.sections.concat(extra) : b.sections, b.headings, b.gaps), b.keep, "Drinks " + b.sections.join(", ")));
+}
+
+// The notes at the end of a page: writeNotes(box, { drinks: true }) on Drinks (the tab's Note rows, then the Footer
+// tab), writeNotes(box, { before: [...] }) on the food pages (the Footer tab, below the allergen key and traces
+// warning they keep). Without the Footer tab's rows the box is left as it is, so the notes never go missing.
+export async function writeNotes(box, opts = {}) {
+  const footer = await load("MenuFooter");
+  if (!footer.length) return;
+  const notes = opts.drinks ? (await load("MenuItems", ["menu", "drinks"])).filter((r) => r.kind === "note") : [];
+  write(box, notesHtml(footer, notes), opts.before ? { before: opts.before } : null, "Notes");
 }
