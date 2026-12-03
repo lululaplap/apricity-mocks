@@ -108,39 +108,50 @@ export async function renderFooter($w) {
 // on the page changes.
 const norm = (t) => String(t || "").replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").toUpperCase();
 export function findBox($w, id, phrase) {
-  try { const byId = $w("#" + id); if (byId && typeof byId.html === "string") return byId; } catch (e) { /* no such ID */ }
+  try { const byId = $w("#" + id); if (byId && typeof byId.html === "string") { console.log("Menu text: using #" + id); return byId; } } catch (e) { /* no such ID */ }
   try {
     const all = $w("Text"), list = Array.isArray(all) ? all : all && typeof all.length === "number" ? Array.from(all) : [];
     const hit = list.filter((t) => norm(t.text).indexOf(norm(phrase)) > -1)[0];
-    if (hit) return hit;
+    if (hit) { console.log("Menu text: found the box containing \"" + phrase + "\": #" + hit.id); return hit; }
   } catch (e) { /* type selection not available */ }
   console.log("Menu text: this page has no text box with ID " + id + " or containing \"" + phrase + "\", so it's left as it is. If it should show the menu, give its text box the ID " + id + " in the editor.");
   return null;
 }
 
-function write(box, html, keepOpts) {
+// Every step says what it did in the developer console (Preview → Developer Console), so a page that doesn't change
+// shows why.
+function write(box, html, keepOpts, name) {
   try {
-    if (!box || !html) return;
+    if (!box) return;
+    if (!html) { console.log("Menu text: " + name + ": nothing to write"); return; }
     const own = keepOpts ? keep(box.html, keepOpts) : { head: "", tail: "" };
     box.html = [own.head, html, own.tail].filter(Boolean).join("\n");
-  } catch (e) { console.log("Menu text: couldn't fill " + (box && box.id), e); }
+    console.log("Menu text: " + name + ": written into #" + box.id);
+  } catch (e) { console.log("Menu text: " + name + ": couldn't fill #" + (box && box.id), e); }
 }
-async function load(collection, where) { try { return await all(collection, where); } catch (e) { console.log("Menu text: couldn't load " + collection, e); return []; } }
+async function load(collection, where) {
+  try {
+    const rows = await all(collection, where);
+    console.log("Menu text: " + collection + (where ? " (" + where[1] + ")" : "") + ": " + rows.length + " rows" +
+      (rows.length ? "" : ". Empty, so the page keeps its saved text: run syncMenus (Backend → menuSync.js) first"));
+    return rows;
+  } catch (e) { console.log("Menu text: couldn't load " + collection + ". Has syncMenus created it? ", e); return []; }
+}
 
 // A la carte: writeALaCarte($w("#alacarteMenu")).
 export async function writeALaCarte(box) {
   const items = await load("MenuItems", ["menu", "alacarte"]);
-  if (items.length) write(box, alacarteHtml(items));
+  if (items.length) write(box, alacarteHtml(items), null, "A la carte");
 }
 // Tasting menus: writeTasting($w("#tastingMenu")).
 export async function writeTasting(box) {
   const [items, prices] = await Promise.all([load("MenuItems", ["menu", "tasting"]), load("TastingPrices")]);
-  if (items.length && prices.length) write(box, tastingHtml(items, prices));
+  if (items.length && prices.length) write(box, tastingHtml(items, prices), null, "Tasting");
 }
 // Kids: writeKids($w("#kidsMenu"), { from: "Booking Terms" }) keeps the booking terms below the menu.
 export async function writeKids(box, keepOpts) {
   const [items, prices] = await Promise.all([load("MenuItems", ["menu", "kids"]), load("TastingPrices")]);
-  if (items.length && prices.length) write(box, kidsHtml(items, prices), keepOpts);
+  if (items.length && prices.length) write(box, kidsHtml(items, prices), keepOpts, "Kids");
 }
 // Drinks, over several boxes: writeDrinks([{ box: $w("#drinksCocktails"), sections: ["Cocktails"], headings: {...} }, ...]).
 // A box can keep its own text with `keep: { before, from }`, match today's spacing with `gaps` (see drinksHtml), and
@@ -151,5 +162,5 @@ export async function writeDrinks(boxes) {
   if (!items.length) return;
   const listed = [].concat(...boxes.map((b) => b.sections));
   const extra = [...new Set(items.filter((r) => r.kind === "item" && listed.indexOf(r.section) < 0).map((r) => r.section))];
-  boxes.forEach((b) => write(b.box, drinksHtml(items, b.rest ? b.sections.concat(extra) : b.sections, b.headings, b.gaps), b.keep));
+  boxes.forEach((b) => write(b.box, drinksHtml(items, b.rest ? b.sections.concat(extra) : b.sections, b.headings, b.gaps), b.keep, "Drinks " + b.sections.join(", ")));
 }
