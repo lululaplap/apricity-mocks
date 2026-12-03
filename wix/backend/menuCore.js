@@ -150,15 +150,20 @@ export async function sync(fetchText, data, tabs = TABS) {
       return rows;
     } catch (e) { report.errors.push(tab + ": " + (e && e.message || e)); return null; }
   }
+  // Saving one menu can fail (for example, a collection Wix created moments ago isn't ready yet): that's reported and
+  // the other menus still go ahead.
+  async function save(name, collection, rows, where) {
+    try { report.ok.push(name + " " + JSON.stringify(await replace(data, collection, rows, where))); }
+    catch (e) { report.errors.push(name + ": couldn't save to " + collection + " (" + (e && e.message || e) + ")"); }
+  }
   for (const menu of ["drinks", "alacarte", "tasting", "kids"]) {
     const rows = await read(menu);
     if (!rows) continue;
-    const built = menu === "tasting" || menu === "kids" ? tastingRows(menu, rows) : menuRows(menu, rows);
-    report.ok.push(menu + " " + JSON.stringify(await replace(data, "MenuItems", built, ["menu", menu])));
+    await save(menu, "MenuItems", menu === "tasting" || menu === "kids" ? tastingRows(menu, rows) : menuRows(menu, rows), ["menu", menu]);
   }
   const prices = await read("tastingPrices");
-  if (prices) report.ok.push("tastingPrices " + JSON.stringify(await replace(data, "TastingPrices", priceRows(prices))));
+  if (prices) await save("tastingPrices", "TastingPrices", priceRows(prices));
   const foot = await read("footer");
-  if (foot) report.ok.push("footer " + JSON.stringify(await replace(data, "MenuFooter", footerRows(foot))));
+  if (foot) await save("footer", "MenuFooter", footerRows(foot));
   return report;
 }

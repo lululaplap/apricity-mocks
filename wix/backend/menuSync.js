@@ -46,9 +46,20 @@ async function fetchText(url) {
   return res.text();
 }
 
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+
 export async function syncMenus() {
   const setup = await ensureCollections();
-  const report = await sync(fetchText, wixData);
+  const created = setup.some((x) => x.indexOf("created") === 0);
+  // A collection Wix has only just created can take a few seconds to accept rows, so the first sync waits, and tries
+  // once more if saving still failed.
+  if (created) await pause(5000);
+  let report = await sync(fetchText, wixData);
+  if (created && report.errors.some((e) => e.indexOf("couldn't save") > -1)) {
+    await pause(10000);
+    report = await sync(fetchText, wixData);
+    report.retried = true;
+  }
   if (setup.length) report.setup = setup;
   console.log("Menu sync", JSON.stringify(report));
   return report;

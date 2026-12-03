@@ -155,6 +155,14 @@ await test("website text: the pages' own formatting, from the sheet", async () =
   assert.ok(own.tail.includes("color:#034852"), "kept capitalised lines are set as headings");
 });
 
+await test("a collection that won't take rows yet is reported, and the other menus still save", async () => {
+  const data = fakeData(), save = data.bulkSave;
+  data.bulkSave = async (c, rows) => { if (c === "TastingPrices") throw new Error("collection not ready"); return save(c, rows); };
+  const report = await core.sync(fromLocal, data, tabsAll);
+  assert.ok(report.errors.some((e) => /tastingPrices: couldn't save to TastingPrices/.test(e)), JSON.stringify(report.errors));
+  assert.ok(Object.values(data.db.MenuItems).some((r) => r.menu === "drinks"));
+});
+
 // The live sheet, if this machine can reach it.
 let live = null;
 try {
