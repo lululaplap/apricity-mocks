@@ -13,8 +13,15 @@ const p = (style, inner) => '<p class="font_8" style="' + style + '">' + inner +
 // Headings are real headings, so screen readers can jump between sections, but styled exactly like the paragraphs
 // around them (same class, size and spacing), so they look as they do now.
 const h = (level, style, inner) => "<h" + level + ' class="font_8" style="' + style + ' margin:0;">' + inner + "</h" + level + ">";
-const regular = (html) => '<span style="font-weight:normal;"><span style="' + FONT + '">' + html + "</span></span>";
-const bold = (html) => '<span style="font-weight:bold;"><span style="' + FONT + '">' + html + "</span></span>";
+// Text in the website's dark grey (7.5:1 on the peach) with a little less letter spacing than the boxes' 0.05em, as
+// League Spartan is a wide font; headings, "or" and supplements in the Apricity blue the site's own headings use
+// (6.7:1), in a medium weight rather than heavy bold. Both meet the 6.7:1 floor.
+const TEXT = "font-weight:400; color:#3A3A3A; letter-spacing:0.02em;";
+const ACCENT = "font-weight:500; color:#034852; letter-spacing:0.06em;";
+const HEAD = "font-weight:500; color:#034852; letter-spacing:0.12em;";
+const regular = (html) => '<span style="' + FONT + " " + TEXT + '">' + html + "</span>";
+const bold = (html) => '<span style="' + FONT + " " + ACCENT + '">' + html + "</span>";
+const heading = (html) => '<span style="' + FONT + " " + HEAD + '">' + html + "</span>";
 const small = (codes) => codes ? ' <span style="' + MIN + '">' + esc(codes) + "</span>" : "";
 const upper = (s) => String(s || "").toUpperCase();
 const CODES = ["V", "P-B", "C", "Ce", "D", "E", "F", "P", "G", "L", "N", "Mo", "Mu", "S", "SD", "Se", "A"];
@@ -44,7 +51,7 @@ function alcDish(r) {
   const note = desc.text ? ' <span style="' + MIN + '">(' + esc(desc.text.charAt(0).toLowerCase() + desc.text.slice(1)) + ")</span>" : "";
   return p(ALC, regular(esc(r.item) + note + small(r.allergens || desc.codes) + (price ? " " + price : "")));
 }
-const alcHeading = (t) => h(2, ALC, '<span style="font-weight:bold;"><span style="' + FONT + '"><span style="letter-spacing:0.05em;"><span style="color:#000000;">' + esc(upper(t)) + "</span></span></span></span>");
+const alcHeading = (t) => h(2, ALC, heading(esc(upper(t))));
 const blank = (style) => p(style, "&nbsp;");
 export function alacarteHtml(items) {
   const m = menuModel(items), out = [];
@@ -85,8 +92,8 @@ export function tastingHtml(items, prices, words = TASTING_WORDS) {
   const menus = prices.filter((x) => !x.kids && x.courses).sort((a, b) => a.courses - b.courses);
   const cheese = five.courses.filter((c) => c.supplement)[0];
   menus.forEach((m, i) => {
-    out.push(h(2, TST, '<span style="color:#000000;"><span style="font-weight:bold;"><span style="font-size:18px;"><span style="' + FONT + '">' +
-      m.courses + "-Course Tasting Menu " + esc(m.price) + (m.lunchPrice ? "<br>\n(" + esc(words.lunch) + " " + esc(m.lunchPrice) + "*)" : "") + "</span></span></span></span>"));
+    out.push(h(2, TST, '<span style="font-size:18px;">' + bold(m.courses + "-Course Tasting Menu " + esc(m.price) +
+      (m.lunchPrice ? "<br>\n(" + esc(words.lunch) + " " + esc(m.lunchPrice) + "*)" : "")) + "</span>"));
     const adds = [];
     if (cheese && m.courses === 5) adds.push("ADD " + esc(cheese.title.toLowerCase()) + " " + esc(cheese.supplement));
     if (m.winePairing || m.nonAlcoholicPairing) adds.push("ADD wine pairing " + esc(m.winePairing) + " | non-alcoholic pairing " + esc(m.nonAlcoholicPairing));
@@ -99,13 +106,13 @@ export function tastingHtml(items, prices, words = TASTING_WORDS) {
   // Four more blank lines: the page's divider line sits in this gap.
   out.push(blank(TST), blank(TST), blank(TST), blank(TST));
   seven.first.forEach((r) => out.push(tstLine(r)));
-  out.push(blank(TST), blank(TST), p(TST, bold(esc(words.choose) + "<br>\n" + '<span style="font-weight:normal;">' + esc(words.chooseNote) + "</span>")), blank(TST));
+  out.push(blank(TST), blank(TST), p(TST, heading(esc(words.choose)) + "<br>\n" + regular(esc(words.chooseNote))), blank(TST));
   // The 7-course list has every course; the ones the 5-course menu leaves out (or charges extra for) are marked.
   const inFive = {}; five.courses.forEach((c) => { inFive[c.title] = !c.supplement; });
   seven.courses.forEach((c, n) => {
     if (n) out.push(blank(TST));
     const only7 = !inFive[c.title];
-    out.push(h(3, TST, bold(esc(upper(c.title)) + (only7 ? esc(words.sevenOnly) : ""))));
+    out.push(h(3, TST, heading(esc(upper(c.title))) + (only7 ? bold(esc(words.sevenOnly)) : "")));
     c.dishes.forEach((d, i) => {
       if (i) out.push(or(TST));
       out.push(tstLine(d, only7));
@@ -113,7 +120,7 @@ export function tastingHtml(items, prices, words = TASTING_WORDS) {
     });
     out.push(dash(TST));
     if (/main/i.test(c.title) && seven.sides.length) {
-      out.push(blank(TST), h(3, TST, bold("ADD ON THE SIDE:")));
+      out.push(blank(TST), h(3, TST, heading("ADD ON THE SIDE:")));
       seven.sides.forEach((r) => out.push(tstLine(r)));
       out.push(dash(TST), blank(TST));
     }
@@ -125,8 +132,7 @@ export function tastingHtml(items, prices, words = TASTING_WORDS) {
 const KID = "line-height:1.4em; text-align:center; font-size:16px;";
 export function kidsHtml(items, prices) {
   const m = tastingModel(items, prices, 0, true), out = [], menu = m.menus[0];
-  if (menu) out.push(h(2, "font-size:14px; line-height:1.4em; text-align:center;", '<span style="font-weight:bold;"><span style="' + FONT + '"><span style="letter-spacing:0.05em;"><span style="color:#000000;"><span style="font-size:16px;">' +
-    m.courses.length + "-Course " + esc(menu.title) + "&#39; Tasting Menu " + esc(menu.price) + "</span></span></span></span></span>"), blank(KID), blank(KID));
+  if (menu) out.push(h(2, "font-size:16px; line-height:1.4em; text-align:center;", bold(m.courses.length + "-Course " + esc(menu.title) + "&#39; Tasting Menu " + esc(menu.price))), blank(KID), blank(KID));
   m.courses.forEach((c, i) => {
     if (c.dishes.length) c.dishes.forEach((d, j) => { if (j) out.push(or(KID)); out.push(p(KID, regular(esc(d.item) + small(d.allergens)))); });
     else out.push(p(KID, regular(esc(c.title.charAt(0).toUpperCase() + c.title.slice(1).toLowerCase().replace(/ /g, "-")))));
@@ -138,7 +144,7 @@ export function kidsHtml(items, prices) {
 
 // ---------- Drinks: left-aligned, spread over several text boxes ----------
 const DRK = "font-size:16px; line-height:1.4em;";
-const drkHeading = (t) => h(2, DRK, '<span style="letter-spacing:0.05em;"><span style="' + FONT + '"><span style="font-weight:normal;">' + esc(upper(t)) + "</span></span></span>");
+const drkHeading = (t) => h(2, DRK, heading(esc(upper(t))));
 function drkItem(r) {
   const short = isShort(r.description);
   const line = p(DRK, regular(esc(r.item) + (r.price ? " " + esc(r.price) : "") + (short ? ' <span style="' + MIN + '">(' + esc(r.description) + ")</span>" : "")));
@@ -173,11 +179,21 @@ export function keep(html, { before, from } = {}) {
   return { head: b > 0 ? readable(ps.slice(0, b).join("\n")) : "", tail: f > -1 ? readable(ps.slice(f).join("\n")) : "" };
 }
 // The kept text gets the same accessibility fixes as the menu: the regular-weight font instead of Brandon Grotesque
-// Light, nothing under 14px, and 1.4× line spacing where it was "normal" (cramped in this font). Its words and layout
-// are unchanged.
+// Light, nothing under 14px, 1.4× line spacing where it was "normal" (cramped in this font), and the menu's colours
+// (dark grey text, bold as medium-weight blue). Its words and layout are unchanged.
 export function readable(html) {
+  // Short lines in capitals ("OUR FAVOURITE SPIRITS") are headings: set them like the menu's headings.
+  html = paragraphs(html).map((x) => {
+    const t = plain(x), raw = x.replace(/<[^>]+>/g, "").replace(/&nbsp;|[\u200b\s]/g, "");
+    if (!raw || t.length > 40 || /[a-z]/.test(x.replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, ""))) return x;
+    const open = x.match(/^<(p|h[1-6])\b[^>]*>/)[0], tag = open.match(/^<(\w+)/)[1];
+    return open + heading(esc(t)) + "</" + tag + ">";
+  }).join("\n");
   return String(html || "")
+    .replace(/(<(?:p|h[1-6])\b[^>]*style=")/g, "$1color:#3A3A3A; ")
     .replace(/line-height:\s*normal/g, "line-height:1.4em")
+    .replace(/color:\s*(#000000|#000|rgb\(0,\s*0,\s*0\))/g, "color:#3A3A3A")
+    .replace(/font-weight:\s*bold/g, "font-weight:500; color:#034852")
     .replace(/font-family:\s*brandon-grot-w0\d-light,\s*sans-serif;?/g, FONT)
     .replace(/font-size:\s*(\d+(?:\.\d+)?)px/g, (m, n) => (+n < 14 ? MIN.slice(0, -1) : m));
 }
