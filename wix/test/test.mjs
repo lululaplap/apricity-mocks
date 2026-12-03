@@ -139,7 +139,8 @@ await test("website text: the pages' own formatting, from the sheet", async () =
     assert.ok(/<h2 /.test(html), "real headings");
   }
   assert.ok(alc.includes(">STARTERS<") && alc.includes("TODAY’S SPECIAL"));
-  const t = tastingHtml(items("tasting"), prices);
+  // Checks the text a visitor reads, whatever spans style it.
+  const t = tastingHtml(items("tasting"), prices).replace(/<(?!\/?(p|h\d)\b)[^>]+>/g, "");
   assert.ok(t.includes("5-Course Tasting Menu £85") && t.includes("(Lunch &amp; early evening special £65*)"));
   assert.ok(t.includes("MIDDLE COURSE (for 7-courses)") && t.includes("(Supplement £14)") && t.includes("ADD ON THE SIDE:"));
   assert.ok(t.indexOf("ADD ON THE SIDE:") > t.indexOf("MAIN COURSE") && t.indexOf("ADD ON THE SIDE:") < t.indexOf("CHEESE COURSE"));
@@ -149,7 +150,9 @@ await test("website text: the pages' own formatting, from the sheet", async () =
   const kept = keep('<p style="font-size:12px; line-height:normal;"><span style="font-family:brandon-grot-w01-light,sans-serif;">Booking Terms</span></p>', { from: "Booking Terms" }).tail;
   assert.ok(kept.includes("font-size:14px") && kept.includes("league-spartan") && kept.includes("line-height:1.4em") && kept.includes("Booking Terms"), kept);
   const own = keep('<p class="font_8">Intro</p><p class="font_8">TO FINISH</p><p class="font_8">x</p><p class="font_8">OUR FAVOURITE SPIRITS</p><p>y</p>', { before: "TO FINISH", from: "OUR FAVOURITE SPIRITS" });
-  assert.ok(own.head.includes("Intro") && !own.head.includes("TO FINISH") && own.tail.startsWith('<p class="font_8">OUR FAVOURITE'));
+  const words = (h) => h.replace(/<[^>]+>/g, "").trim();
+  assert.ok(words(own.head) === "Intro" && words(own.tail).startsWith("OUR FAVOURITE SPIRITS"), JSON.stringify(own));
+  assert.ok(own.tail.includes("color:#034852"), "kept capitalised lines are set as headings");
 });
 
 // The live sheet, if this machine can reach it.
