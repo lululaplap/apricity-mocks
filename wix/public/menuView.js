@@ -2,6 +2,7 @@
 // The element IDs it fills are listed in wix/README.md; an element a page doesn't have is skipped.
 import wixData from "wix-data";
 import { menuModel, tastingModel, footerHtml } from "public/menuModel";
+import { alacarteHtml, tastingHtml, kidsHtml, drinksHtml, keep } from "public/menuText";
 
 const BLUE = "#034852", PEACH = "#F9C6BA";
 
@@ -97,4 +98,58 @@ export async function renderTasting($w, kids) {
 export async function renderFooter($w) {
   const notes = await all("MenuFooter");
   fill($w("#footer"), notes, ($n, n) => { try { $n("#footerText").html = footerHtml(n); } catch (e) { /* not on this page */ } });
+}
+
+// ---------- writing into the existing text boxes (the pages keep their current design) ----------
+// Each takes a text box already on the page. If the menu can't be loaded, the box keeps what it has.
+
+// Finds a page's menu text box: the one with the given ID if it has been set in the editor, otherwise the text box
+// whose saved text contains `phrase` (such as "STARTERS"). Returns null, and logs why, if there isn't one, so nothing
+// on the page changes.
+const norm = (t) => String(t || "").replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").toUpperCase();
+export function findBox($w, id, phrase) {
+  try { const byId = $w("#" + id); if (byId && typeof byId.html === "string") return byId; } catch (e) { /* no such ID */ }
+  try {
+    const all = $w("Text"), list = Array.isArray(all) ? all : all && typeof all.length === "number" ? Array.from(all) : [];
+    const hit = list.filter((t) => norm(t.text).indexOf(norm(phrase)) > -1)[0];
+    if (hit) return hit;
+  } catch (e) { /* type selection not available */ }
+  console.log("Menu text: this page has no text box with ID " + id + " or containing \"" + phrase + "\", so it's left as it is. If it should show the menu, give its text box the ID " + id + " in the editor.");
+  return null;
+}
+
+function write(box, html, keepOpts) {
+  try {
+    if (!box || !html) return;
+    const own = keepOpts ? keep(box.html, keepOpts) : { head: "", tail: "" };
+    box.html = [own.head, html, own.tail].filter(Boolean).join("\n");
+  } catch (e) { console.log("Menu text: couldn't fill " + (box && box.id), e); }
+}
+async function load(collection, where) { try { return await all(collection, where); } catch (e) { console.log("Menu text: couldn't load " + collection, e); return []; } }
+
+// A la carte: writeALaCarte($w("#alacarteMenu")).
+export async function writeALaCarte(box) {
+  const items = await load("MenuItems", ["menu", "alacarte"]);
+  if (items.length) write(box, alacarteHtml(items));
+}
+// Tasting menus: writeTasting($w("#tastingMenu")).
+export async function writeTasting(box) {
+  const [items, prices] = await Promise.all([load("MenuItems", ["menu", "tasting"]), load("TastingPrices")]);
+  if (items.length && prices.length) write(box, tastingHtml(items, prices));
+}
+// Kids: writeKids($w("#kidsMenu"), { from: "Booking Terms" }) keeps the booking terms below the menu.
+export async function writeKids(box, keepOpts) {
+  const [items, prices] = await Promise.all([load("MenuItems", ["menu", "kids"]), load("TastingPrices")]);
+  if (items.length && prices.length) write(box, kidsHtml(items, prices), keepOpts);
+}
+// Drinks, over several boxes: writeDrinks([{ box: $w("#drinksCocktails"), sections: ["Cocktails"], headings: {...} }, ...]).
+// A box can keep its own text with `keep: { before, from }`, match today's spacing with `gaps` (see drinksHtml), and
+// one box marked `rest: true` also takes any section
+// that isn't listed for another box, so a section added to the sheet still appears.
+export async function writeDrinks(boxes) {
+  const items = await load("MenuItems", ["menu", "drinks"]);
+  if (!items.length) return;
+  const listed = [].concat(...boxes.map((b) => b.sections));
+  const extra = [...new Set(items.filter((r) => r.kind === "item" && listed.indexOf(r.section) < 0).map((r) => r.section))];
+  boxes.forEach((b) => write(b.box, drinksHtml(items, b.rest ? b.sections.concat(extra) : b.sections, b.headings, b.gaps), b.keep));
 }

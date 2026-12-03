@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import * as core from "../backend/menuCore.js";
 import { menuModel, tastingModel, footerHtml } from "../public/menuModel.js";
+import { alacarteHtml, tastingHtml, kidsHtml, drinksHtml, keep, trailingCodes } from "./menuText.node.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), sheets = path.join(here, "..", "..", "sheets");
 const local = { drinks: "drinks", alacarte: "alacarte", tasting: "tasting", kids: "kids", tastingPrices: "tasting-prices", footer: "footer" };
@@ -124,6 +125,24 @@ await test("footer notes", async () => {
   const html = footerHtml(rows[1]);
   assert.ok(html.includes('<a href="https://www.cityharvest.org.uk/" target="_blank">City Harvest London</a>'), html);
   assert.ok(footerHtml(rows[0]).startsWith("<p><strong>Apriciation</strong> - "));
+});
+
+await test("website text: the pages' own formatting, from the sheet", async () => {
+  const data = fakeData(); await core.sync(fromLocal, data, tabsAll);
+  const items = (m) => Object.values(data.db.MenuItems).filter((r) => r.menu === m).sort((a, b) => a.sortOrder - b.sortOrder);
+  const prices = Object.values(data.db.TastingPrices);
+  const alc = alacarteHtml(items("alacarte"));
+  assert.ok(alc.includes('<span style="font-size:10px;">V, D</span> £17'), "allergen codes at 10px, then the price");
+  assert.ok(alc.includes(">STARTERS<") && alc.includes("TODAY’S SPECIAL"));
+  const t = tastingHtml(items("tasting"), prices);
+  assert.ok(t.includes("5-Course Tasting Menu £85") && t.includes("(Lunch &amp; early evening special £65*)"));
+  assert.ok(t.includes("MIDDLE COURSE (for 7-courses)") && t.includes("(Supplement £14)") && t.includes("ADD ON THE SIDE:"));
+  assert.ok(t.indexOf("ADD ON THE SIDE:") > t.indexOf("MAIN COURSE") && t.indexOf("ADD ON THE SIDE:") < t.indexOf("CHEESE COURSE"));
+  assert.ok(kidsHtml(items("kids"), prices).includes("5-Course Culinary Kids&#39; Tasting Menu £36"));
+  assert.ok(drinksHtml(items("drinks"), ["Cocktails"], { Cocktails: "Today’s cocktails" }).includes("TODAY’S COCKTAILS"));
+  assert.deepEqual(trailingCodes("or yellow pea hummus, chilli (P-B)"), { text: "or yellow pea hummus, chilli", codes: "P-B" });
+  const own = keep('<p class="font_8">Intro</p><p class="font_8">TO FINISH</p><p class="font_8">x</p><p class="font_8">OUR FAVOURITE SPIRITS</p><p>y</p>', { before: "TO FINISH", from: "OUR FAVOURITE SPIRITS" });
+  assert.ok(own.head.includes("Intro") && !own.head.includes("TO FINISH") && own.tail.startsWith('<p class="font_8">OUR FAVOURITE'));
 });
 
 // The live sheet, if this machine can reach it.

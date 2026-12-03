@@ -1,0 +1,168 @@
+// Writes the menus into the website's existing text boxes, in the same formatting those boxes already use (the
+// site's Paragraph style, Brandon Grotesque Light, bold headings, allergen codes at 10px, "or" and "—" lines), so the
+// pages look exactly as they do now. Plain JavaScript with no Wix imports, so it can be tested anywhere; menuView.js
+// puts the result on the page.
+import { menuModel, tastingModel } from "public/menuModel";
+
+const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const FONT = "font-family:brandon-grot-w01-light,sans-serif;";
+const p = (style, inner) => '<p class="font_8" style="' + style + '">' + inner + "</p>";
+const light = (html) => '<span style="font-weight:normal;"><span style="' + FONT + '">' + html + "</span></span>";
+const bold = (html) => '<span style="font-weight:bold;"><span style="' + FONT + '">' + html + "</span></span>";
+const small = (codes) => codes ? ' <span style="font-size:10px;">' + esc(codes) + "</span>" : "";
+const upper = (s) => String(s || "").toUpperCase();
+const CODES = ["V", "P-B", "C", "Ce", "D", "E", "F", "P", "G", "L", "N", "Mo", "Mu", "S", "SD", "Se", "A"];
+
+// "or yellow pea hummus, chilli (P-B, Se)" → text "or yellow pea hummus, chilli" and codes "P-B, Se", so the codes
+// can be set small like the rest.
+export function trailingCodes(text) {
+  const m = /^(.*?)\s*\(([^()]+)\)\s*$/.exec(text || "");
+  if (m && m[2].split(/\s*,\s*/).every((c) => CODES.indexOf(c) > -1)) return { text: m[1], codes: m[2] };
+  return { text: text || "", codes: "" };
+}
+// A short description such as "25ml" or "0.5% · 330ml" sits after the price, in brackets; a longer one is a line of
+// its own.
+const isShort = (d) => !!d && d.length <= 20 && d.indexOf(",") < 0;
+
+// ---------- A la carte: left-aligned, a blank line between dishes ----------
+const ALC = "line-height:1.5em; font-size:16px;";
+function alcDish(r) {
+  const price = esc(r.price) + (r.priceNote ? " (" + esc(r.priceNote) + ")" : "");
+  const desc = trailingCodes(r.description);
+  // A description starting "or" is an alternative: on the bread (no section) it's a line of its own, with the price
+  // after it; on a side it follows on the same line.
+  if (/^or\b/i.test(desc.text) && r.kind === "untitled") {
+    return p(ALC, light(esc(r.item) + small(r.allergens))) + p(ALC, light(esc(desc.text) + small(desc.codes) + (price ? " " + price : "")));
+  }
+  if (/^or\b/i.test(desc.text)) return p(ALC, light(esc(r.item) + small(r.allergens) + " " + esc(desc.text) + small(desc.codes) + (price ? " " + price : "")));
+  const note = desc.text ? ' <span style="font-size:12px;">(' + esc(desc.text.charAt(0).toLowerCase() + desc.text.slice(1)) + ")</span>" : "";
+  return p(ALC, light(esc(r.item) + note + small(r.allergens || desc.codes) + (price ? " " + price : "")));
+}
+const alcHeading = (t) => p(ALC, '<span style="font-weight:bold;"><span style="' + FONT + '"><span style="letter-spacing:0.05em;"><span style="color:#000000;">' + esc(upper(t)) + "</span></span></span></span>");
+const blank = (style) => p(style, "&nbsp;");
+export function alacarteHtml(items) {
+  const m = menuModel(items), out = [];
+  if (m.specials.length) {
+    out.push(alcHeading(m.specials.length > 1 ? "Today’s specials" : "Today’s special"), blank(ALC));
+    m.specials.forEach((r) => out.push(alcDish(r), blank(ALC)));
+    out.push(blank(ALC));
+  }
+  m.first.forEach((r) => out.push(alcDish(r), blank(ALC)));
+  m.sections.forEach((s) => {
+    out.push(blank(ALC), alcHeading(s.title + (s.note ? " (" + s.note + ")" : "")), blank(ALC));
+    s.items.forEach((r, i) => { out.push(alcDish(r)); if (i < s.items.length - 1) out.push(blank(ALC)); });
+  });
+  return out.join("\n");
+}
+
+// ---------- Tasting: centred, both menus' prices at the top, one course list with the 7-course extras marked ----------
+const TST = "text-align:center; font-size:16px;";
+const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const glassesText = (g) => { const n = parseInt(g, 10); return n ? "(" + (WORDS[n] || n) + " glasses)" : g ? "(" + g + ")" : ""; };
+function tstLine(r, star) {
+  const desc = trailingCodes(r.description);
+  return p(TST, light((star ? "*" : "") + esc(r.item) + small(r.allergens) + (desc.text ? " " + esc(desc.text) + small(desc.codes) : "") + (r.price ? " " + esc(r.price) : "")));
+}
+const or = (style) => p(style, bold("or"));
+const dash = (style) => p(style, light("&mdash;"));
+// Wording that isn't in the sheet, as it reads on the website today.
+export const TASTING_WORDS = {
+  lunch: "Lunch & early evening special",
+  lunchNote: "*Valid for lunch & pre-booked early dinner reservations, for groups of up to 6 guests",
+  choose: "CHOOSE ONE DISH PER COURSE",
+  chooseNote: "(apart from the pre-dessert):",
+  sevenOnly: " (for 7-courses)"
+};
+export function tastingHtml(items, prices, words = TASTING_WORDS) {
+  const seven = tastingModel(items, prices, 7, false), five = tastingModel(items, prices, 5, false), out = [];
+  // Prices: the shorter menu first, as on the website today.
+  const menus = prices.filter((x) => !x.kids && x.courses).sort((a, b) => a.courses - b.courses);
+  const cheese = five.courses.filter((c) => c.supplement)[0];
+  menus.forEach((m, i) => {
+    out.push(p(TST, '<span style="color:#000000;"><span style="font-weight:bold;"><span style="font-size:18px;"><span style="' + FONT + '">' +
+      m.courses + "-Course Tasting Menu " + esc(m.price) + (m.lunchPrice ? "<br>\n(" + esc(words.lunch) + " " + esc(m.lunchPrice) + "*)" : "") + "</span></span></span></span>"));
+    const adds = [];
+    if (cheese && m.courses === 5) adds.push("ADD " + esc(cheese.title.toLowerCase()) + " " + esc(cheese.supplement));
+    if (m.winePairing || m.nonAlcoholicPairing) adds.push("ADD wine pairing " + esc(m.winePairing) + " | non-alcoholic pairing " + esc(m.nonAlcoholicPairing));
+    if (adds.length) out.push(p(TST, light(adds.join("<br>\n"))));
+    const g = glassesText(m.pairingGlasses);
+    const note = i === menus.length - 1 && menus.some((x) => x.lunchPrice) ? words.lunchNote : "";
+    if (g || note) out.push(p(TST, light('<span style="font-style:italic;">' + esc(g) + (g && note ? "<br>\n<br>\n" : "") + esc(note) + "</span>")));
+    out.push(p("font-size:18px; text-align:center;", "&nbsp;"));
+  });
+  // Three more blank lines: the page's divider line sits in this gap.
+  out.push(blank(TST), blank(TST), blank(TST));
+  seven.first.forEach((r) => out.push(tstLine(r)));
+  out.push(blank(TST), blank(TST), p(TST, bold(esc(words.choose) + "<br>\n" + '<span style="font-weight:normal;">' + esc(words.chooseNote) + "</span>")), blank(TST));
+  // The 7-course list has every course; the ones the 5-course menu leaves out (or charges extra for) are marked.
+  const inFive = {}; five.courses.forEach((c) => { inFive[c.title] = !c.supplement; });
+  seven.courses.forEach((c, n) => {
+    if (n) out.push(blank(TST));
+    const only7 = !inFive[c.title];
+    out.push(p(TST, bold(esc(upper(c.title)) + (only7 ? esc(words.sevenOnly) : ""))));
+    c.dishes.forEach((d, i) => {
+      if (i) out.push(or(TST));
+      out.push(tstLine(d, only7));
+      if (d.supplement) out.push(p("text-align:center; font-size:13px;", bold("(Supplement " + esc(d.supplement) + ")")));
+    });
+    out.push(dash(TST));
+    if (/main/i.test(c.title) && seven.sides.length) {
+      out.push(blank(TST), p(TST, bold("ADD ON THE SIDE:")));
+      seven.sides.forEach((r) => out.push(tstLine(r)));
+      out.push(dash(TST), blank(TST));
+    }
+  });
+  return out.join("\n");
+}
+
+// ---------- Kids: centred, no course names, the price at the top ----------
+const KID = "line-height:1.4em; text-align:center; font-size:16px;";
+export function kidsHtml(items, prices) {
+  const m = tastingModel(items, prices, 0, true), out = [], menu = m.menus[0];
+  if (menu) out.push(p("font-size:14px; line-height:normal; text-align:center;", '<span style="font-weight:bold;"><span style="' + FONT + '"><span style="letter-spacing:0.05em;"><span style="color:#000000;"><span style="font-size:16px;">' +
+    m.courses.length + "-Course " + esc(menu.title) + "&#39; Tasting Menu " + esc(menu.price) + "</span></span></span></span></span>"), blank(KID), blank(KID));
+  m.courses.forEach((c, i) => {
+    if (c.dishes.length) c.dishes.forEach((d, j) => { if (j) out.push(or(KID)); out.push(p(KID, light(esc(d.item) + small(d.allergens)))); });
+    else out.push(p(KID, light(esc(c.title.charAt(0).toUpperCase() + c.title.slice(1).toLowerCase().replace(/ /g, "-")))));
+    if (i < m.courses.length - 1) out.push(blank(KID), dash(KID), blank(KID));
+  });
+  out.push(blank(KID), blank(KID));
+  return out.join("\n");
+}
+
+// ---------- Drinks: left-aligned, spread over several text boxes ----------
+const DRK = "font-size:16px; line-height:normal;";
+const drkHeading = (t) => p(DRK, '<span style="letter-spacing:0.05em;"><span style="' + FONT + '"><span style="font-weight:normal;">' + esc(upper(t)) + "</span></span></span>");
+function drkItem(r) {
+  const short = isShort(r.description);
+  const line = p(DRK, light(esc(r.item) + (r.price ? " " + esc(r.price) : "") + (short ? ' <span style="font-size:12px;">(' + esc(r.description) + ")</span>" : "")));
+  return !r.description || short ? line : line + "\n" + p("font-size:12px; line-height:normal;", '<span style="font-size:12px;">' + light(esc(r.description)) + "</span>");
+}
+// `sections` lists the sheet's sections for this box; `headings` renames any of them (Cocktails → TODAY’S COCKTAILS).
+// The boxes are spaced differently on the page today, so: `gapAfterHeading` puts a blank line under each heading,
+// `gapBetween` a small blank line between drinks (the cocktails), and `gapAfter` blank lines after the last section.
+export function drinksHtml(items, sections, headings = {}, gaps = {}) {
+  const m = menuModel(items), out = [];
+  m.sections.filter((s) => sections.indexOf(s.title) > -1).forEach((s, i) => {
+    if (i) out.push(blank(DRK));
+    out.push(drkHeading(headings[s.title] || s.title));
+    if (gaps.gapAfterHeading) out.push(blank(DRK));
+    s.items.forEach((r, j) => { out.push(drkItem(r)); if (gaps.gapBetween && j < s.items.length - 1) out.push(blank("font-size:12px; line-height:normal;")); });
+  });
+  for (let i = 0; i < (gaps.gapAfter || 0); i++) out.push(blank(DRK));
+  return out.join("\n");
+}
+
+// ---------- keeping a box's own text ----------
+// Splits a text box's HTML into paragraphs, so text that isn't in the sheet (the kids' booking terms, the
+// non-alcoholic pairing blurb) can be kept: everything before the paragraph starting `before`, and everything from
+// the paragraph starting `from`.
+const plain = (h) => h.replace(/<[^>]+>/g, "").replace(/&nbsp;| /g, " ").replace(/&rsquo;/g, "’").replace(/&amp;/g, "&").replace(/[​\s]+/g, " ").trim().toUpperCase();
+export function paragraphs(html) {
+  return (String(html || "").match(/<(p|h[1-6]|ul|ol)\b[\s\S]*?<\/\1>/g) || []);
+}
+export function keep(html, { before, from } = {}) {
+  const ps = paragraphs(html), at = (m) => m ? ps.findIndex((x) => plain(x).indexOf(m.toUpperCase()) === 0) : -1;
+  const b = at(before), f = at(from);
+  return { head: b > 0 ? ps.slice(0, b).join("\n") : "", tail: f > -1 ? ps.slice(f).join("\n") : "" };
+}
