@@ -6,6 +6,7 @@ A phone-first menu that guests open by scanning the QR code on their table.
 - `index.html`: the menu page. It loads its content, so open it through a web server rather than as a file, e.g. `python3 -m http.server` then http://localhost:8000/.
 - `sheets/*.csv`: copies of each Google Sheet tab, read only by the preview and local testing. The live pages read the Google Sheets.
 - `UPDATING-THE-MENU.md`: the guide for staff.
+- `wix/`: the website (Wix) shows the same menus from the same sheet. Its code and set-up guide are in the `apricityrestaurant/apricityrestarauntwebsite` repository; this folder has the sheet's publish script and the tests.
 - `accessibility/`: the accessibility comparison with the current website, raw results and the audit script.
 - `screenshots/`: before-and-after phone screenshots and task boards showing the journey improvements.
 - `src/menu.html`: the source used for the hosted preview. Edit it, then run `./build.sh` to regenerate `index.html`.
