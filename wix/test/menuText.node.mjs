@@ -7,6 +7,9 @@ import { menuModel, tastingModel } from "../public/menuModel.js";
 const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const FONT = "font-family:brandon-grot-w01-light,sans-serif;";
 const p = (style, inner) => '<p class="font_8" style="' + style + '">' + inner + "</p>";
+// Headings are real headings, so screen readers can jump between sections, but styled exactly like the paragraphs
+// around them (same class, size and spacing), so they look as they do now.
+const h = (level, style, inner) => "<h" + level + ' class="font_8" style="' + style + ' margin:0;">' + inner + "</h" + level + ">";
 const light = (html) => '<span style="font-weight:normal;"><span style="' + FONT + '">' + html + "</span></span>";
 const bold = (html) => '<span style="font-weight:bold;"><span style="' + FONT + '">' + html + "</span></span>";
 const small = (codes) => codes ? ' <span style="font-size:10px;">' + esc(codes) + "</span>" : "";
@@ -38,7 +41,7 @@ function alcDish(r) {
   const note = desc.text ? ' <span style="font-size:12px;">(' + esc(desc.text.charAt(0).toLowerCase() + desc.text.slice(1)) + ")</span>" : "";
   return p(ALC, light(esc(r.item) + note + small(r.allergens || desc.codes) + (price ? " " + price : "")));
 }
-const alcHeading = (t) => p(ALC, '<span style="font-weight:bold;"><span style="' + FONT + '"><span style="letter-spacing:0.05em;"><span style="color:#000000;">' + esc(upper(t)) + "</span></span></span></span>");
+const alcHeading = (t) => h(2, ALC, '<span style="font-weight:bold;"><span style="' + FONT + '"><span style="letter-spacing:0.05em;"><span style="color:#000000;">' + esc(upper(t)) + "</span></span></span></span>");
 const blank = (style) => p(style, "&nbsp;");
 export function alacarteHtml(items) {
   const m = menuModel(items), out = [];
@@ -79,7 +82,7 @@ export function tastingHtml(items, prices, words = TASTING_WORDS) {
   const menus = prices.filter((x) => !x.kids && x.courses).sort((a, b) => a.courses - b.courses);
   const cheese = five.courses.filter((c) => c.supplement)[0];
   menus.forEach((m, i) => {
-    out.push(p(TST, '<span style="color:#000000;"><span style="font-weight:bold;"><span style="font-size:18px;"><span style="' + FONT + '">' +
+    out.push(h(2, TST, '<span style="color:#000000;"><span style="font-weight:bold;"><span style="font-size:18px;"><span style="' + FONT + '">' +
       m.courses + "-Course Tasting Menu " + esc(m.price) + (m.lunchPrice ? "<br>\n(" + esc(words.lunch) + " " + esc(m.lunchPrice) + "*)" : "") + "</span></span></span></span>"));
     const adds = [];
     if (cheese && m.courses === 5) adds.push("ADD " + esc(cheese.title.toLowerCase()) + " " + esc(cheese.supplement));
@@ -99,7 +102,7 @@ export function tastingHtml(items, prices, words = TASTING_WORDS) {
   seven.courses.forEach((c, n) => {
     if (n) out.push(blank(TST));
     const only7 = !inFive[c.title];
-    out.push(p(TST, bold(esc(upper(c.title)) + (only7 ? esc(words.sevenOnly) : ""))));
+    out.push(h(3, TST, bold(esc(upper(c.title)) + (only7 ? esc(words.sevenOnly) : ""))));
     c.dishes.forEach((d, i) => {
       if (i) out.push(or(TST));
       out.push(tstLine(d, only7));
@@ -107,7 +110,7 @@ export function tastingHtml(items, prices, words = TASTING_WORDS) {
     });
     out.push(dash(TST));
     if (/main/i.test(c.title) && seven.sides.length) {
-      out.push(blank(TST), p(TST, bold("ADD ON THE SIDE:")));
+      out.push(blank(TST), h(3, TST, bold("ADD ON THE SIDE:")));
       seven.sides.forEach((r) => out.push(tstLine(r)));
       out.push(dash(TST), blank(TST));
     }
@@ -119,7 +122,7 @@ export function tastingHtml(items, prices, words = TASTING_WORDS) {
 const KID = "line-height:1.4em; text-align:center; font-size:16px;";
 export function kidsHtml(items, prices) {
   const m = tastingModel(items, prices, 0, true), out = [], menu = m.menus[0];
-  if (menu) out.push(p("font-size:14px; line-height:normal; text-align:center;", '<span style="font-weight:bold;"><span style="' + FONT + '"><span style="letter-spacing:0.05em;"><span style="color:#000000;"><span style="font-size:16px;">' +
+  if (menu) out.push(h(2, "font-size:14px; line-height:normal; text-align:center;", '<span style="font-weight:bold;"><span style="' + FONT + '"><span style="letter-spacing:0.05em;"><span style="color:#000000;"><span style="font-size:16px;">' +
     m.courses.length + "-Course " + esc(menu.title) + "&#39; Tasting Menu " + esc(menu.price) + "</span></span></span></span></span>"), blank(KID), blank(KID));
   m.courses.forEach((c, i) => {
     if (c.dishes.length) c.dishes.forEach((d, j) => { if (j) out.push(or(KID)); out.push(p(KID, light(esc(d.item) + small(d.allergens)))); });
@@ -132,7 +135,7 @@ export function kidsHtml(items, prices) {
 
 // ---------- Drinks: left-aligned, spread over several text boxes ----------
 const DRK = "font-size:16px; line-height:normal;";
-const drkHeading = (t) => p(DRK, '<span style="letter-spacing:0.05em;"><span style="' + FONT + '"><span style="font-weight:normal;">' + esc(upper(t)) + "</span></span></span>");
+const drkHeading = (t) => h(2, DRK, '<span style="letter-spacing:0.05em;"><span style="' + FONT + '"><span style="font-weight:normal;">' + esc(upper(t)) + "</span></span></span>");
 function drkItem(r) {
   const short = isShort(r.description);
   const line = p(DRK, light(esc(r.item) + (r.price ? " " + esc(r.price) : "") + (short ? ' <span style="font-size:12px;">(' + esc(r.description) + ")</span>" : "")));
