@@ -1,5 +1,7 @@
 # The website's menus, from the same Google Sheet
 
+> **This code now lives in the website's own repository, `apricityrestaurant/apricityrestarauntwebsite`** (`src/backend`, `src/public`, set-up guide in `docs/MENU-SYNC.md`), which is connected to the Wix site. Make code changes there. This folder keeps the tests (`test/test.mjs`, run against these copies) and the sheet's script (`sheet/PublishToWebsite.gs`); if you change the website code, copy it back here and run the tests.
+
 The table menu reads the **Apricity menus** Google Sheet directly. This folder makes the Wix website show the same menus from the same sheet, so staff update the menu once.
 
 ```
