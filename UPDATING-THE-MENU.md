@@ -58,9 +58,12 @@ The special events menu is its own page with its own QR code. Like the Chefs' Ta
    - *Price note*: optional small line under the price, for example `per person · wine pairing £95`.
 
    Leave any *Text* blank to leave it out.
-2. In **Special events**, list the dishes in the order they're served, one per row: *Course*, *Dish*, and optionally *Description*, *Allergens* and *Supplement*.
-   - Give dishes the same *Course* (for example `Main course`) when guests choose between them. They show under that heading with "or" between them, as on the tasting menu.
-   - Leave *Course* blank on every row for a fixed menu. The dishes then show one per line, like the Chefs' Table.
+2. In **Special events**, list the dishes course by course, as on the **Tasting** tab: *Course*, *Dish*, and optionally *Description*, *Allergens* and *Supplement*.
+   - Give each dish its course (for example `To start`, `Main course`, `Dessert`). Dishes with the same *Course* show under that heading with "or" between them, and the menu tells guests to "Choose one dish from each course", as on the tasting menu.
+   - A course with one dish (for example `Pre dessert`) is served to everyone.
+   - *Supplement*: the extra charge for a dish, for example `£15`. It shows on the right, as on the tasting menu.
+   - *Allergens*: with `P-B` on the plant-based dishes, the menu has the same *Plant-based* button as the tasting menu.
+   - (Leave *Course* blank on every row and the dishes show one per line, like the Chefs' Table.)
 3. After the event, type `no` in the *Show* column of each dish, or clear the tab, ready for the next one.
 
 The Chefs' Table tabs work the same way: **Chefs table** can also have *Course* and *Supplement* columns, and **Chefs table details** can also have *Price* and *Price note* rows.

@@ -477,11 +477,15 @@ details dd { margin: 0; }
       "<small> supplement</small></span></span>" : dish;
   }
   function setMenu(rows, detailRows) {
-    var info = details(detailRows), coded = rows.some(function (r) { return r.allergens; }), menu;
+    var info = details(detailRows), coded = rows.some(function (r) { return r.allergens; }), menu, filter = false;
     if (rows.some(function (r) { return r.course; })) {
       var groups = groupBy(rows, "course"), choice = groups.some(function (g) { return g.rows.filter(function (r) { return r.dish; }).length > 1; });
+      // As on the tasting menu: with choices to make, the Plant-based button shows each course's plant-based dish only.
+      // A course with one dish is served to everyone, so the filter leaves it alone.
+      filter = choice && rows.some(isPB);
       menu = (choice ? '<p class="choose">Choose one dish from each course</p>' : "") + groups.map(function (g) {
         var dishes = g.rows.filter(function (r) { return r.dish; });
+        if (filter && dishes.length > 1) dishes = plantFilter(dishes);
         return (g.title ? '<h3 class="caps course">' + esc(g.title) + "</h3>" : "") + (dishes.length ? '<ul class="opts">' + dishes.map(function (r, i) {
           return "<li>" + (i ? '<span class="or">or </span>' : "") + setDish(r) + "</li>";
         }).join("") + "</ul>" : "");
@@ -497,11 +501,11 @@ details dd { margin: 0; }
     body.innerHTML = (coded ? ALLERGY_NOTE : '<p class="note">Allergies? Please tell your server before ordering.</p>') +
       (info.message ? '<p class="event-inline">' + esc(info.message) + "</p>" : "") +
       section("menu", SET.heading, menu, info.date) + price + next("drinks", "Drinks", "Cocktails, wine & more");
-    setChips([]);
+    setChips([], filter);
     foot.innerHTML = (coded ? ALLERGENS : "") + FOOT;
   }
   function setChips(nav, filter) {
-    chips.innerHTML = (filter ? '<button class="chip" type="button" id="plant" aria-pressed="' + state.plantOnly + '">Plant-based</button><span class="sep" aria-hidden="true"></span>' : "") +
+    chips.innerHTML = (filter ? '<button class="chip" type="button" id="plant" aria-pressed="' + state.plantOnly + '">Plant-based</button>' + (nav.length ? '<span class="sep" aria-hidden="true"></span>' : "") : "") +
       nav.map(function (s, i) {
         var o = s[2] || {};
         if (o.parent) return '<button class="chip parent" type="button" data-jump="' + s[0] + '" aria-expanded="false">' + esc(s[1]) + '<span class="chev" aria-hidden="true"></span></button>';
