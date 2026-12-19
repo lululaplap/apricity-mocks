@@ -49,7 +49,7 @@ If a sheet can't be reached, the page says the menu didn't load and offers *Try 
 
 Staff set each one up in two sheet tabs:
 - **Chefs table**: one row per dish, with *Course*, *Option*, *Dish*, *Description*, *Allergens* and *Show*. Each course is one line with no heading: its *Main* dish in bold, and any *Alternative* dishes (for other diets, such as a vegan main) in italics underneath, starting "or".
-- **Special events**: one row per dish, with *Course*, *Dish*, *Description*, *Allergens*, *Supplement* (optional) and *Show*. Dishes sharing a *Course* are the choices for that course.
+- **Special events**: one row per dish, with *Course*, *Dish*, *Description*, *Allergens*, *Supplement* (optional), *Course note* (optional, shown once in italics under the course) and *Show*. Dishes sharing a *Course* are the choices for that course.
 - **Chefs table details** and **Special events details**: *Item* and *Text* rows for *Welcome*, *Date*, *Message*, *Price* and *Price note*. A blank *Text* is left out.
 
 Each page needs its own QR code: one pointing at `chefs-table.html` (or at a Wix redirect from the address the Chefs' Table's current QR code uses), the other at `special-events.html`. The live page reads the *Special events* and *Special events details* tabs of the *Apricity menus* sheet; `sheets/special-events*.csv` are the copies the preview and local testing read.
