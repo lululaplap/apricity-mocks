@@ -171,6 +171,7 @@ main:focus { outline: none; }
 .event-message, .event-inline { font-size: 1.375rem; font-weight: 600; letter-spacing: 0.04em; text-wrap: balance; color: var(--blue); }
 .event-message:empty, .event-date:empty { display: none; }
 .event-inline { margin: 20px 0 0; text-align: center; }
+.set-price { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule); }
 .courses { list-style: none; margin: 0; padding: 0; counter-reset: course; }
 .courses li { counter-increment: course; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); padding: 14px 0; border-bottom: 1px solid var(--rule); font-weight: 600; }
 .courses li:last-child { border-bottom: 0; }
@@ -482,12 +483,12 @@ details dd { margin: 0; }
         return "<li><div>" + setDish(r) + "</div></li>";
       }).join("") + "</ol>";
     }
-    // A price, if the details tab gives one, as a plain line like a dish on the a la carte: the price on the right and
-    // the price note underneath.
-    var price = info.price ? list([item("Set menu", "", info.price, "", info["price note"])]) : "";
+    // A price, if the details tab gives one, as a quiet line at the end of the menu, with the price note after it.
+    var price = info.price ? '<p class="note set-price">Set menu ' + esc(money(info.price)) +
+      (info["price note"] ? " · " + esc(info["price note"]) : "") + "</p>" : "";
     body.innerHTML = (coded ? ALLERGY_NOTE : '<p class="note">Allergies? Please tell your server before ordering.</p>') +
-      (info.message ? '<p class="event-inline">' + esc(info.message) + "</p>" : "") + price +
-      section("menu", SET.heading, menu, info.date) + next("drinks", "Drinks", "Cocktails, wine & more");
+      (info.message ? '<p class="event-inline">' + esc(info.message) + "</p>" : "") +
+      section("menu", SET.heading, menu, info.date) + price + next("drinks", "Drinks", "Cocktails, wine & more");
     setChips([]);
     foot.innerHTML = (coded ? ALLERGENS : "") + FOOT;
   }
