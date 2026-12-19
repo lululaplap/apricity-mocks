@@ -174,6 +174,10 @@ main:focus { outline: none; }
 /* The Chefs' Table menu is centred: the allergy line, the heading with the date under it, and each course. */
 .centred { text-align: center; }
 .centred .section h2 { flex-direction: column; align-items: center; }
+/* Between courses, a short dash in the middle instead of a full-width rule. */
+.centred .courses { margin-top: 10px; }
+.centred .courses li { border-bottom: 0; padding: 12px 0; }
+.centred .courses li + li::before { content: ""; display: block; width: 2rem; height: 1px; margin: 0 auto 24px; background: var(--rule-strong); }
 .set-price { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule); }
 /* A fixed set menu: one dish per line, in bold, with a rule between dishes and no numbers. */
 .courses { list-style: none; margin: 0; padding: 0; }
