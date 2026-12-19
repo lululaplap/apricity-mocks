@@ -60,7 +60,7 @@ The special events menu is its own page with its own QR code. Like the Chefs' Ta
    Leave any *Text* blank to leave it out.
 2. In **Special events**, list the dishes in the order they're served, one per row: *Course*, *Dish*, and optionally *Description*, *Allergens* and *Supplement*.
    - Give dishes the same *Course* (for example `Main course`) when guests choose between them. They show under that heading with "or" between them, as on the tasting menu.
-   - Leave *Course* blank on every row for a fixed menu. The dishes then show as a numbered list, like the Chefs' Table.
+   - Leave *Course* blank on every row for a fixed menu. The dishes then show one per line, like the Chefs' Table.
 3. After the event, type `no` in the *Show* column of each dish, or clear the tab, ready for the next one.
 
 The Chefs' Table tabs work the same way: **Chefs table** can also have *Course* and *Supplement* columns, and **Chefs table details** can also have *Price* and *Price note* rows.

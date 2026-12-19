@@ -180,10 +180,10 @@ main:focus { outline: none; }
 .event-message:empty, .event-date:empty { display: none; }
 .event-inline { margin: 20px 0 0; text-align: center; }
 .set-price { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule); }
-.courses { list-style: none; margin: 0; padding: 0; counter-reset: course; }
-.courses li { counter-increment: course; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); padding: 14px 0; border-bottom: 1px solid var(--rule); font-weight: 600; }
+/* A fixed set menu: one dish per line, in bold, with a rule between dishes and no numbers. */
+.courses { list-style: none; margin: 0; padding: 0; }
+.courses li { padding: 14px 0; border-bottom: 1px solid var(--rule); font-weight: 600; }
 .courses li:last-child { border-bottom: 0; }
-.courses li::before { content: counter(course); color: var(--light); font-weight: 400; }
 .courses .desc { display: block; margin: 2px 0 0; color: var(--mid); font-size: 0.9375rem; font-weight: 400; }
 
 /* tasting */
@@ -589,7 +589,7 @@ details dd { margin: 0; }
     },
     // The set menus: the Chefs table and Special events tabs, one row per dish in the order they're served:
     // Course | Dish | Description | Allergens | Supplement | Show. Course is optional: left blank, the dishes show as a
-    // numbered list; filled in, dishes with the same course are grouped under it, with "or" between them, as on the tasting menu.
+    // plain list, one per line; filled in, dishes with the same course are grouped under it, with "or" between them, as on the tasting menu.
     chefs: function (d) { setMenu(d.chefs, d.chefsDetails); },
     events: function (d) { setMenu(d.events, d.eventsDetails); },
     // Tasting tab: Course | Dish | Allergens | Supplement | Courses (Both / 7 only) | Add to 5-course | Description | Price | Show
