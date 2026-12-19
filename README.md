@@ -51,7 +51,7 @@ Staff set each one up in two sheet tabs:
 - **Chefs table** and **Special events**: one row per dish, with *Course* (optional), *Dish*, *Description*, *Allergens*, *Supplement* (optional) and *Show*.
 - **Chefs table details** and **Special events details**: *Item* and *Text* rows for *Welcome*, *Date*, *Message*, *Price* and *Price note*. A blank *Text* is left out.
 
-Each page needs its own QR code: one pointing at `chefs-table.html` (or at a Wix redirect from the address the Chefs' Table's current QR code uses), the other at `special-events.html`. Until `EVENTS_GID` and `EVENTS_DETAILS_GID` are set in `build.sh`, `special-events.html` reads its starter copies in `sheets/`. To make the tabs, import `sheets/special-events.csv` and `sheets/special-events-details.csv` into the *Apricity menus* sheet.
+Each page needs its own QR code: one pointing at `chefs-table.html` (or at a Wix redirect from the address the Chefs' Table's current QR code uses), the other at `special-events.html`. The live page reads the *Special events* and *Special events details* tabs of the *Apricity menus* sheet; `sheets/special-events*.csv` are the copies the preview and local testing read.
 
 ## Switching over, and switching back
 
