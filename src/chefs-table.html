@@ -4,7 +4,7 @@
 <meta name="color-scheme" content="only light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 /* Layout: a bare splash (wordmark + four menu links) leads to the menus: one sticky header (wordmark, four tabs, section chips) over a single peach column.
    Readability floor for older guests: no text under 14px, regular weight or heavier, contrast of at least 6.7:1, tap targets of at least 44px.
@@ -172,10 +172,12 @@ main:focus { outline: none; }
 .event-message:empty, .event-date:empty { display: none; }
 .event-inline { margin: 20px 0 0; text-align: center; }
 .set-price { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule); }
-.courses { list-style: none; margin: 0; padding: 0; counter-reset: course; }
-.courses li { counter-increment: course; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); padding: 14px 0; border-bottom: 1px solid var(--rule); font-weight: 600; }
+/* A fixed set menu: one dish per line, in bold, with a rule between dishes and no numbers. */
+.courses { list-style: none; margin: 0; padding: 0; }
+.courses li { padding: 14px 0; border-bottom: 1px solid var(--rule); font-weight: 600; }
 .courses li:last-child { border-bottom: 0; }
-.courses li::before { content: counter(course); color: var(--light); font-weight: 400; }
+/* A dish for other diets (a vegan main, say), in italics under the course's main dish. */
+.courses .alt { display: block; margin-top: 6px; font-style: italic; font-weight: 400; color: var(--mid); }
 .courses .desc { display: block; margin: 2px 0 0; color: var(--mid); font-size: 0.9375rem; font-weight: 400; }
 
 /* tasting */
@@ -469,11 +471,34 @@ details dd { margin: 0; }
       "<small> supplement</small></span></span>" : dish;
   }
   function setMenu(rows, detailRows) {
-    var info = details(detailRows), coded = rows.some(function (r) { return r.allergens; }), menu;
-    if (rows.some(function (r) { return r.course; })) {
+    var info = details(detailRows), coded = rows.some(function (r) { return r.allergens; }), menu, filter = false;
+    if (rows.some(function (r) { return r.option; })) {
+      // With an Option column (the Chefs' Table): one line per course, no course headings. The course's Main dish is in
+      // bold; its other dishes (Option "Alternative", for other diets) follow in italics underneath. A row with no
+      // Course is a course of its own; a blank Option counts as Main.
+      var order = [], byCourse = {};
+      rows.forEach(function (r, i) {
+        var k = r.course ? "c:" + r.course.toLowerCase() : "r:" + i;
+        if (!byCourse[k]) { byCourse[k] = []; order.push(k); }
+        if (r.dish) byCourse[k].push(r);
+      });
+      menu = '<ol class="courses" role="list">' + order.map(function (k) {
+        var dishes = byCourse[k], isMain = function (r) { return !r.option || /^main/i.test(r.option); };
+        var mains = dishes.filter(isMain), alts = dishes.filter(function (r) { return !isMain(r); });
+        if (!mains.length) mains = alts.splice(0, 1);
+        if (!mains.length) return "";
+        return "<li><div>" + mains.map(setDish).join("<br>") + alts.map(function (r) {
+          return '<span class="alt">or ' + setDish(r) + "</span>";
+        }).join("") + "</div></li>";
+      }).join("") + "</ol>";
+    } else if (rows.some(function (r) { return r.course; })) {
       var groups = groupBy(rows, "course"), choice = groups.some(function (g) { return g.rows.filter(function (r) { return r.dish; }).length > 1; });
+      // As on the tasting menu: with choices to make, the Plant-based button shows each course's plant-based dish only.
+      // A course with one dish is served to everyone, so the filter leaves it alone.
+      filter = choice && rows.some(isPB);
       menu = (choice ? '<p class="choose">Choose one dish from each course</p>' : "") + groups.map(function (g) {
         var dishes = g.rows.filter(function (r) { return r.dish; });
+        if (filter && dishes.length > 1) dishes = plantFilter(dishes);
         return (g.title ? '<h3 class="caps course">' + esc(g.title) + "</h3>" : "") + (dishes.length ? '<ul class="opts">' + dishes.map(function (r, i) {
           return "<li>" + (i ? '<span class="or">or </span>' : "") + setDish(r) + "</li>";
         }).join("") + "</ul>" : "");
@@ -489,11 +514,11 @@ details dd { margin: 0; }
     body.innerHTML = (coded ? ALLERGY_NOTE : '<p class="note">Allergies? Please tell your server before ordering.</p>') +
       (info.message ? '<p class="event-inline">' + esc(info.message) + "</p>" : "") +
       section("menu", SET.heading, menu, info.date) + price + next("drinks", "Drinks", "Cocktails, wine & more");
-    setChips([]);
+    setChips([], filter);
     foot.innerHTML = (coded ? ALLERGENS : "") + FOOT;
   }
   function setChips(nav, filter) {
-    chips.innerHTML = (filter ? '<button class="chip" type="button" id="plant" aria-pressed="' + state.plantOnly + '">Plant-based</button><span class="sep" aria-hidden="true"></span>' : "") +
+    chips.innerHTML = (filter ? '<button class="chip" type="button" id="plant" aria-pressed="' + state.plantOnly + '">Plant-based</button>' + (nav.length ? '<span class="sep" aria-hidden="true"></span>' : "") : "") +
       nav.map(function (s, i) {
         var o = s[2] || {};
         if (o.parent) return '<button class="chip parent" type="button" data-jump="' + s[0] + '" aria-expanded="false">' + esc(s[1]) + '<span class="chev" aria-hidden="true"></span></button>';
@@ -581,7 +606,7 @@ details dd { margin: 0; }
     },
     // The set menus: the Chefs table and Special events tabs, one row per dish in the order they're served:
     // Course | Dish | Description | Allergens | Supplement | Show. Course is optional: left blank, the dishes show as a
-    // numbered list; filled in, dishes with the same course are grouped under it, with "or" between them, as on the tasting menu.
+    // plain list, one per line; filled in, dishes with the same course are grouped under it, with "or" between them, as on the tasting menu.
     chefs: function (d) { setMenu(d.chefs, d.chefsDetails); },
     events: function (d) { setMenu(d.events, d.eventsDetails); },
     // Tasting tab: Course | Dish | Allergens | Supplement | Courses (Both / 7 only) | Add to 5-course | Description | Price | Show
