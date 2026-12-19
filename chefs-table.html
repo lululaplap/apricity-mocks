@@ -180,6 +180,8 @@ main:focus { outline: none; }
 .event-message:empty, .event-date:empty { display: none; }
 .event-inline { margin: 20px 0 0; text-align: center; }
 /* The Chefs' Table menu is centred: the allergy line, the heading with the date under it, and each course. */
+/* A note under a course on the special events menu ("All served with…"), in italics. */
+.course-note { margin: 10px 0 0; font-style: italic; color: var(--mid); font-size: 0.9375rem; }
 .centred { text-align: center; }
 .centred .section h2 { flex-direction: column; align-items: center; }
 /* Between courses, a short dash in the middle instead of a full-width rule. */
@@ -514,9 +516,11 @@ details dd { margin: 0; }
       menu = (choice ? '<p class="choose">Choose one dish from each course</p>' : "") + groups.map(function (g) {
         var dishes = g.rows.filter(function (r) { return r.dish; });
         if (filter && dishes.length > 1) dishes = plantFilter(dishes);
+        // Course note: on any one of the course's rows; it shows once, in italics, under the course's dishes.
+        var note = (g.rows.filter(function (r) { return r["course note"]; })[0] || {})["course note"];
         return (g.title ? '<h3 class="caps course">' + esc(g.title) + "</h3>" : "") + (dishes.length ? '<ul class="opts">' + dishes.map(function (r, i) {
           return "<li>" + (i ? '<span class="or">or </span>' : "") + setDish(r) + "</li>";
-        }).join("") + "</ul>" : "");
+        }).join("") + "</ul>" : "") + (note ? '<p class="course-note">' + esc(note) + "</p>" : "");
       }).join("");
     } else {
       menu = '<ol class="courses" role="list">' + rows.map(function (r) {
