@@ -64,7 +64,8 @@ The special events menu is its own page with its own QR code. Like the Chefs' Ta
 2. In **Special events**, list the dishes course by course, as on the **Tasting** tab: *Course*, *Dish*, and optionally *Description*, *Allergens* and *Supplement*.
    - Give each dish its course (for example `To start`, `Main course`, `Dessert`). Dishes with the same *Course* show under that heading with "or" between them, and the menu tells guests to "Choose one dish from each course", as on the tasting menu.
    - A course with one dish (for example `Pre dessert`) is served to everyone.
-   - *Supplement*: the extra charge for a dish, for example `£15`. It shows on the right, as on the tasting menu.
+   - *Supplement*: the extra charge for a dish, for example `£15`. It shows on the right, as on the tasting menu. Give every dish in a course the same supplement (the cheese course, say) and it shows once, beside the course heading, as an optional supplement.
+   - *Price*: for a row with no *Course*, such as the bread. These rows show above the menu with their price, as on the tasting menu.
    - *Course note*: optional, for example `All served with roasted Sussex carrots, crispy roast potatoes and Brussels sprouts`. Type it on any one row of the course; it shows once, in italics, under that course's dishes.
    - *Allergens*: with `P-B` on the plant-based dishes, the menu has the same *Plant-based* button as the tasting menu.
    - (Leave *Course* blank on every row and the dishes show one per line, like the Chefs' Table.)

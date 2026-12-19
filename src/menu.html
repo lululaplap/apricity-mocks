@@ -480,7 +480,7 @@ details dd { margin: 0; }
       "<small> supplement</small></span></span>" : dish;
   }
   function setMenu(rows, detailRows) {
-    var info = details(detailRows), coded = rows.some(function (r) { return r.allergens; }), menu, filter = false;
+    var info = details(detailRows), coded = rows.some(function (r) { return r.allergens; }), menu, filter = false, pre = "";
     if (rows.some(function (r) { return r.option; })) {
       // With an Option column (the Chefs' Table): one line per course, no course headings. The course's Main dish is in
       // bold; its other dishes (Option "Alternative", for other diets) follow in italics underneath. A row with no
@@ -501,17 +501,32 @@ details dd { margin: 0; }
         }).join("") + "</div></li>";
       }).join("") + "</ol>";
     } else if (rows.some(function (r) { return r.course; })) {
-      var groups = groupBy(rows, "course"), choice = groups.some(function (g) { return g.rows.filter(function (r) { return r.dish; }).length > 1; });
+      var groups = groupBy(rows, "course");
+      // Rows with no Course (the bread, say) show above the menu as priced items, as on the tasting menu.
+      groups = groups.filter(function (g) {
+        if (g.title) return true;
+        pre += untitled(g.rows.filter(function (r) { return r.dish; }));
+        return false;
+      });
+      var choice = groups.some(function (g) { return g.rows.filter(function (r) { return r.dish; }).length > 1; });
       // As on the tasting menu: with choices to make, the Plant-based button shows each course's plant-based dish only.
       // A course with one dish is served to everyone, so the filter leaves it alone.
       filter = choice && rows.some(isPB);
       menu = (choice ? '<p class="choose">Choose one dish from each course</p>' : "") + groups.map(function (g) {
         var dishes = g.rows.filter(function (r) { return r.dish; });
+        // A supplement on every dish of a course (the cheese course) is the course's own: it shows once, beside the
+        // course heading, as on the tasting menu's 5-course cheese course. The tasting tab's "Add to 5-course"
+        // column counts as a supplement too, so rows copied from it keep theirs.
+        var supp = function (r) { return r.supplement || r["add to 5-course"] || ""; };
+        var whole = dishes.length && dishes.every(function (r) { return supp(r) && supp(r) === supp(dishes[0]); }) ? supp(dishes[0]) : "";
         if (filter && dishes.length > 1) dishes = plantFilter(dishes);
         // Course note: on any one of the course's rows; it shows once, in italics, under the course's dishes.
         var note = (g.rows.filter(function (r) { return r["course note"]; })[0] || {})["course note"];
-        return (g.title ? '<h3 class="caps course">' + esc(g.title) + "</h3>" : "") + (dishes.length ? '<ul class="opts">' + dishes.map(function (r, i) {
-          return "<li>" + (i ? '<span class="or">or </span>' : "") + setDish(r) + "</li>";
+        var head = whole ? '<h3 class="caps course with-supp"><span>' + esc(g.title) + '</span><span class="supp">' + esc(money(whole)) +
+          "<small> optional supplement</small></span></h3>" : '<h3 class="caps course">' + esc(g.title) + "</h3>";
+        return head + (dishes.length ? '<ul class="opts">' + dishes.map(function (r, i) {
+          var d = Object.assign({}, r, { supplement: whole ? "" : supp(r) });
+          return "<li>" + (i ? '<span class="or">or </span>' : "") + setDish(d) + "</li>";
         }).join("") + "</ul>" : "") + (note ? '<p class="course-note">' + esc(note) + "</p>" : "");
       }).join("");
     } else {
@@ -524,7 +539,7 @@ details dd { margin: 0; }
       (info["price note"] ? " · " + esc(info["price note"]) : "") + "</p>" : "";
     // The Chefs' Table has no allergy line: the chefs talk the guests through dietary needs. Its allergen key stays at the end.
     var content = (MODE === "chefs" ? "" : coded ? ALLERGY_NOTE : '<p class="note">Allergies? Please tell your server before ordering.</p>') +
-      (info.message ? '<p class="event-inline">' + esc(info.message) + "</p>" : "") + section("menu", SET.heading, menu, info.date) + price;
+      (info.message ? '<p class="event-inline">' + esc(info.message) + "</p>" : "") + pre + section("menu", SET.heading, menu, info.date) + price;
     body.innerHTML = (MODE === "chefs" ? '<div class="centred">' + content + "</div>" : content) + next("drinks", "Drinks", "Cocktails, wine & more");
     setChips([], filter);
     foot.innerHTML = (coded ? ALLERGENS : "") + FOOT;
