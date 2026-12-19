@@ -2,7 +2,8 @@
 
 A phone-first menu that guests open by scanning the QR code on their table.
 
-- `chefs-table.html`: the Chefs' Table menu, for that table's own QR code. See *Chefs' Table* below.
+- `chefs-table.html`: the Chefs' Table menu, for that table's own QR code. See *Chefs' Table and special events* below.
+- `special-events.html`: the special events menu, for an event's own QR code. See *Chefs' Table and special events* below.
 - `index.html`: the menu page. It loads its content, so open it through a web server rather than as a file, e.g. `python3 -m http.server` then http://localhost:8000/.
 - `sheets/*.csv`: copies of each Google Sheet tab, read only by the preview and local testing. The live pages read the Google Sheets.
 - `UPDATING-THE-MENU.md`: the guide for staff.
@@ -29,7 +30,7 @@ The plant-based filter follows the restaurant's own "P-B" codes. Guests with a s
 Staff update the menu in a Google Sheet, never in code. The page fetches each tab as CSV when a guest opens a menu, so changes appear within about 5 minutes. Rows with *Show* = `no` are hidden, which makes it quick to take a dish off for the night. See `UPDATING-THE-MENU.md`.
 
 **One-off setup**
-1. The **Apricity menus** Google Sheet is in Google Drive, with one tab per menu: Drinks, A la carte, Tasting, Kids, Tasting prices, Chefs table, Chefs table details, Footer. (Starting again: import each file from `sheets/` as its own tab.)
+1. The **Apricity menus** Google Sheet is in Google Drive, with one tab per menu: Drinks, A la carte, Tasting, Kids, Tasting prices, Chefs table, Chefs table details, Special events, Special events details, Footer. (Starting again: import each file from `sheets/` as its own tab.)
 2. In the Google Sheet, File → Share → Publish to web, *Entire document*, *Web page*, then *Publish*. Copy the link.
 3. In `build.sh`, set `MENUS` to that link up to `/pub` (it starts `https://docs.google.com/spreadsheets/d/e/2PACX-`), and each `…_GID` to that tab's number: click the tab and copy the number after `#gid=` in the address bar. Run `./build.sh`, which points `index.html` and `chefs-table.html` at the sheet. Any tab left blank keeps reading its copy in `sheets/`. This is done: the live pages read the published *Apricity menus* sheet (published 30 Oct 2026). The *Footer* tab (the Apriciation and charity notes) was added later: until `FOOTER_GID` is set, the live pages read `sheets/footer.csv`.
 4. The wine list is already connected. The live pages read the restaurant's existing published **apricity_wines** sheet as it is (columns *Section*, *Subsection*, *Unique Expression (♢)*, *Vintage*, *Producer*, *Cuvée*, *Grape Varieties*, *Region*, *Bottle Price (£)*, *Glass Price (£)*, *Glass Size*). The preview and local testing read the copy in `sheets/wine.csv` (taken from the sheet on 28 Oct 2026).
@@ -38,15 +39,19 @@ Staff update the menu in a Google Sheet, never in code. The page fetches each ta
 
 If a sheet can't be reached, the page says the menu didn't load and offers *Try again*. It never shows stale or made-up content.
 
-## Chefs' Table
+## Chefs' Table and special events
 
-`chefs-table.html` is a separate set of pages for the Chefs' Table, built from the same source (`./build.sh` writes both). It has:
-- a start page with the welcome line, the date and a personal message (for example a birthday), then links to *Tonight's menu*, *Drinks* and *Wine list*;
-- tabs for *Chefs' table · Drinks · Wine*, with no a la carte or tasting menus;
-- tonight's courses as a numbered list, with the message repeated at the top;
+`chefs-table.html` and `special-events.html` are separate sets of pages for a set menu, built from the same source (`./build.sh` writes all three pages). Neither links to the main menus. Each has:
+- a start page with the welcome line, the date and a personal message (for example a birthday), then links to the menu (*Tonight's menu* on the Chefs' Table, *Menu* for an event), *Drinks* and *Wine list*;
+- tabs for *Chefs' table · Drinks · Wine* (or *Menu · Drinks · Wine*), with no a la carte or tasting menus;
+- the menu, with the message repeated at the top and, if the sheet gives one, the price in the same blue box as the kids' menu price. Dishes with no *Course* show as a numbered list. Dishes sharing a *Course* show under it in blue with "or" between them, as on the tasting menu;
 - the same Drinks and Wine pages and sheets as the main menu.
 
-Staff set it up for each booking in two sheet tabs: **Chefs table** (one row per course: *Dish*, *Description*, *Allergens*, *Show*) and **Chefs table details** (*Item* and *Text* rows for *Welcome*, *Date* and *Message*). Leave *Message* blank for no message. The Chefs' Table needs its own QR code pointing at `chefs-table.html`, or at a Wix redirect from the address its current QR code uses.
+Staff set each one up in two sheet tabs:
+- **Chefs table** and **Special events**: one row per dish, with *Course* (optional), *Dish*, *Description*, *Allergens*, *Supplement* (optional) and *Show*.
+- **Chefs table details** and **Special events details**: *Item* and *Text* rows for *Welcome*, *Date*, *Message*, *Price* and *Price note*. A blank *Text* is left out.
+
+Each page needs its own QR code: one pointing at `chefs-table.html` (or at a Wix redirect from the address the Chefs' Table's current QR code uses), the other at `special-events.html`. Until `EVENTS_GID` and `EVENTS_DETAILS_GID` are set in `build.sh`, `special-events.html` reads its starter copies in `sheets/`. To make the tabs, import `sheets/special-events.csv` and `sheets/special-events-details.csv` into the *Apricity menus* sheet.
 
 ## Switching over, and switching back
 

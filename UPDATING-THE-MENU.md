@@ -16,6 +16,8 @@ The menu guests see after scanning the QR code is read from the **Apricity menus
 | **Wine** | The wine list: your existing **apricity_wines** sheet, which also feeds the website. Keep using it exactly as you do now |
 | **Chefs table** | Tonight's Chefs' Table courses, one row per course in the order served |
 | **Chefs table details** | The Chefs' Table welcome line, date and personal message |
+| **Special events** | The special event's menu, one row per dish in the order served |
+| **Special events details** | The special event's welcome line, date, message and price |
 | **Footer** | The notes at the end of every menu: the Apriciation contribution and the charity donation |
 
 ## Everyday changes
@@ -43,6 +45,25 @@ The menu guests see after scanning the QR code is read from the **Apricity menus
 1. In **Chefs table details**, type the date (for example `Saturday 24th October`) and the guests' message (for example `HAPPY 50th BIRTHDAY NICK!`). Leave *Message* blank for no message.
 2. In **Chefs table**, list tonight's courses in the order they're served, one per row. Add allergen codes if you have them; the allergen key then appears automatically.
 3. After the booking, clear the message so the next guests don't see it.
+
+## Setting up a special event
+
+The special events menu is its own page with its own QR code. Like the Chefs' Table, it has Drinks and Wine but no link to the a la carte or tasting menus.
+
+1. In **Special events details**, fill in the *Text* for each *Item*:
+   - *Welcome*: the event's name, for example `New Year's Eve at Apricity`.
+   - *Date*: for example `Thursday 31st December`.
+   - *Message*: optional, for example `Happy New Year!`.
+   - *Price*: optional, for example `150`. It shows in a blue box at the top of the menu.
+   - *Price note*: optional small line under the price, for example `per person · wine pairing £95`.
+
+   Leave any *Text* blank to leave it out.
+2. In **Special events**, list the dishes in the order they're served, one per row: *Course*, *Dish*, and optionally *Description*, *Allergens* and *Supplement*.
+   - Give dishes the same *Course* (for example `Main course`) when guests choose between them. They show under that heading with "or" between them, as on the tasting menu.
+   - Leave *Course* blank on every row for a fixed menu. The dishes then show as a numbered list, like the Chefs' Table.
+3. After the event, type `no` in the *Show* column of each dish, or clear the tab, ready for the next one.
+
+The Chefs' Table tabs work the same way: **Chefs table** can also have *Course* and *Supplement* columns, and **Chefs table details** can also have *Price* and *Price note* rows.
 
 ## Column guide
 
