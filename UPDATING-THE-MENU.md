@@ -59,6 +59,7 @@ The special events menu is its own page with its own QR code. Like the Chefs' Ta
    - *Message*: optional, for example `Happy New Year!`.
    - *Price*: optional, for example `150`. It shows in small text at the end of the menu.
    - *Price note*: optional small line under the price, for example `per person · wine pairing £95`.
+   - *Snow*: optional. Type `yes` for gently falling snow behind the menu; `no`, or leave it out, for none. Guests whose phone is set to reduce motion don't see it. The Chefs' Table can have a *Snow* row too, in **Chefs table details**.
 
    Leave any *Text* blank to leave it out.
 2. In **Special events**, list the dishes course by course, as on the **Tasting** tab: *Course*, *Dish*, and optionally *Description*, *Allergens* and *Supplement*.

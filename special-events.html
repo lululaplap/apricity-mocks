@@ -180,6 +180,9 @@ main:focus { outline: none; }
 .event-message:empty, .event-date:empty { display: none; }
 .event-inline { margin: 20px 0 0; text-align: center; }
 /* The Chefs' Table menu is centred: the allergy line, the heading with the date under it, and each course. */
+/* Snow on the set menus, turned on from the details tab. It falls behind the text, and never takes a tap. */
+.snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+#splash, #body, #foot { position: relative; z-index: 1; }
 /* A note under a course on the special events menu ("All served with…"), in italics. */
 .course-note { margin: 10px 0 0; font-style: italic; color: var(--mid); font-size: 0.9375rem; }
 .centred { text-align: center; }
@@ -926,6 +929,45 @@ details dd { margin: 0; }
   }
   applySize();
   window.addEventListener("popstate", function () { show(location.hash.slice(1)); });
+
+  // ---------- snow ----------
+  // The set menus' details tab can have a Snow row: "yes" turns on gently falling snow behind the menu. There's none for
+  // guests whose phone asks for reduced motion, and it stops while the page is out of sight, to save the battery.
+  function snow() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector(".snow")) return;
+    var c = document.createElement("canvas"), ctx = c.getContext("2d"), flakes = [], w, h, dpr, last = 0, running = false;
+    if (!ctx) return;
+    c.className = "snow"; c.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(c, document.body.firstChild);
+    function size() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2); w = window.innerWidth; h = window.innerHeight;
+      c.width = w * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var want = Math.round(Math.min(90, w * h / 9000));
+      while (flakes.length < want) flakes.push(flake(true));
+      flakes.length = want;
+    }
+    function flake(anywhere) {
+      var r = 1 + Math.random() * 2.6;
+      return { x: Math.random() * w, y: anywhere ? Math.random() * h : -6, r: r, vy: 18 + r * 14, drift: Math.random() * Math.PI * 2, a: 0.55 + Math.random() * 0.4 };
+    }
+    function frame(t) {
+      if (!running) return;
+      var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+      ctx.clearRect(0, 0, w, h);
+      flakes.forEach(function (f, i) {
+        f.drift += dt * 0.9; f.y += f.vy * dt; f.x += Math.sin(f.drift) * f.r * 6 * dt;
+        if (f.y > h + 6) flakes[i] = f = flake(false);
+        ctx.globalAlpha = f.a; ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      });
+      requestAnimationFrame(frame);
+    }
+    function start() { if (!running && !document.hidden) { running = true; last = 0; requestAnimationFrame(frame); } }
+    size(); start();
+    window.addEventListener("resize", size);
+    document.addEventListener("visibilitychange", function () { if (document.hidden) running = false; else start(); });
+  }
+  if (SET) load(MODE + "Details").then(function (rows) { if (/^(yes|y|on|true)$/i.test(details(rows).snow || "")) snow(); }, function () {});
 
   show(location.hash.slice(1));
 })();
