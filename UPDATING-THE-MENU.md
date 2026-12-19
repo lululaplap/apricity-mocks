@@ -54,7 +54,7 @@ The special events menu is its own page with its own QR code. Like the Chefs' Ta
    - *Welcome*: the event's name, for example `New Year's Eve at Apricity`.
    - *Date*: for example `Thursday 31st December`.
    - *Message*: optional, for example `Happy New Year!`.
-   - *Price*: optional, for example `150`. It shows in a blue box at the top of the menu.
+   - *Price*: optional, for example `150`. It shows at the top of the menu, on a line like an a la carte dish.
    - *Price note*: optional small line under the price, for example `per person · wine pairing £95`.
 
    Leave any *Text* blank to leave it out.

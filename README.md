@@ -44,7 +44,7 @@ If a sheet can't be reached, the page says the menu didn't load and offers *Try 
 `chefs-table.html` and `special-events.html` are separate sets of pages for a set menu, built from the same source (`./build.sh` writes all three pages). Neither links to the main menus. Each has:
 - a start page with the welcome line, the date and a personal message (for example a birthday), then links to the menu (*Tonight's menu* on the Chefs' Table, *Menu* for an event), *Drinks* and *Wine list*;
 - tabs for *Chefs' table · Drinks · Wine* (or *Menu · Drinks · Wine*), with no a la carte or tasting menus;
-- the menu, with the message repeated at the top and, if the sheet gives one, the price in the same blue box as the kids' menu price. Dishes with no *Course* show as a numbered list. Dishes sharing a *Course* show under it in blue with "or" between them, as on the tasting menu;
+- the menu, with the message repeated at the top and, if the sheet gives one, the price on a plain line like an a la carte dish. Dishes with no *Course* show as a numbered list. Dishes sharing a *Course* show under it in blue with "or" between them, as on the tasting menu;
 - the same Drinks and Wine pages and sheets as the main menu.
 
 Staff set each one up in two sheet tabs:

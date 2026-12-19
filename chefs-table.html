@@ -490,9 +490,9 @@ details dd { margin: 0; }
         return "<li><div>" + setDish(r) + "</div></li>";
       }).join("") + "</ol>";
     }
-    // A price, if the details tab gives one, in the same blue box as the kids' menu price.
-    var price = info.price ? '<div class="seg"><p class="one"><span class="caps">Set menu</span><span class="big">' + esc(money(info.price)) + "</span>" +
-      (info["price note"] ? "<small>" + esc(info["price note"]) + "</small>" : "") + "</p></div>" : "";
+    // A price, if the details tab gives one, as a plain line like a dish on the a la carte: the price on the right and
+    // the price note underneath.
+    var price = info.price ? list([item("Set menu", "", info.price, "", info["price note"])]) : "";
     body.innerHTML = (coded ? ALLERGY_NOTE : '<p class="note">Allergies? Please tell your server before ordering.</p>') +
       (info.message ? '<p class="event-inline">' + esc(info.message) + "</p>" : "") + price +
       section("menu", SET.heading, menu, info.date) + next("drinks", "Drinks", "Cocktails, wine & more");
