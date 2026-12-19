@@ -170,19 +170,21 @@ main:focus { outline: none; }
 .empty { color: var(--mid); padding: 14px 0; margin: 0; font-size: 1rem; }
 .notes-end { margin-top: 28px; }
 
-/* chefs' table */
+/* set menus: the Chefs' Table and special events */
 .event { display: grid; gap: 8px; }
 .event p { margin: 0; }
-.event-welcome { font-size: 0.9375rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mid); }
+.event-welcome { font-size: 0.9375rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mid); text-wrap: balance; }
 .event-date { color: var(--mid); }
-.event-message, .event-inline { font-size: 1.375rem; font-weight: 600; letter-spacing: 0.04em; text-wrap: balance; }
+/* The personal message in the Apricity blue, like the course headings, rather than heavy black. */
+.event-message, .event-inline { font-size: 1.375rem; font-weight: 600; letter-spacing: 0.04em; text-wrap: balance; color: var(--blue); }
 .event-message:empty, .event-date:empty { display: none; }
 .event-inline { margin: 20px 0 0; text-align: center; }
+.set-price { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule); }
 .courses { list-style: none; margin: 0; padding: 0; counter-reset: course; }
 .courses li { counter-increment: course; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); padding: 14px 0; border-bottom: 1px solid var(--rule); font-weight: 600; }
 .courses li:last-child { border-bottom: 0; }
 .courses li::before { content: counter(course); color: var(--light); font-weight: 400; }
-.courses .desc { margin: 2px 0 0; color: var(--mid); font-size: 0.9375rem; font-weight: 400; }
+.courses .desc { display: block; margin: 2px 0 0; color: var(--mid); font-size: 0.9375rem; font-weight: 400; }
 
 /* tasting */
 /* The tasting menu selector, in the Apricity blue: the chosen menu (and the kids' price) is filled blue with peach
@@ -263,7 +265,7 @@ details dd { margin: 0; }
     </div>
     <nav class="tabs" aria-label="Menus">
       <div class="group">
-        <button class="tab" data-view="chefs" data-mode="chefs" type="button">Chefs’ table</button>
+        <button class="tab" data-view="chefs" data-mode="chefs events" data-set="tab" type="button">Chefs’ table</button>
         <button class="tab" data-view="drinks" type="button">Drinks</button>
         <button class="tab" data-view="wine" type="button">Wine</button>
       </div>
@@ -279,13 +281,13 @@ details dd { margin: 0; }
 
 <main class="splash wrap" id="splash" hidden>
   <h1><svg class="logo" role="img" aria-label="Apricity"><use href="#apricity-logo"/></svg></h1>
-  <div class="event" data-mode="chefs">
-    <p class="event-welcome" id="event-welcome">Chefs’ table</p>
+  <div class="event" data-mode="chefs events">
+    <p class="event-welcome" id="event-welcome" data-set="welcome">Chefs’ table</p>
     <p class="event-date" id="event-date"></p>
     <p class="event-message" id="event-message"></p>
   </div>
-  <nav class="links" aria-label="Menus" data-mode="chefs">
-    <button type="button" data-view="chefs">Tonight’s menu</button>
+  <nav class="links" aria-label="Menus" data-mode="chefs events">
+    <button type="button" data-view="chefs" data-set="link">Tonight’s menu</button>
     <button type="button" data-view="drinks">Drinks</button>
     <button type="button" data-view="wine">Wine list</button>
   </nav>
@@ -316,11 +318,13 @@ details dd { margin: 0; }
     kids: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRH461lNEKHLiOt1PwiXBaHZaFvvZ40PBM4OmvGivX--VYyvd5MQZyqb-ByvsShOZQho554CRt0ziFZ/pub?gid=1728861107&single=true&output=csv",
     chefs: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRH461lNEKHLiOt1PwiXBaHZaFvvZ40PBM4OmvGivX--VYyvd5MQZyqb-ByvsShOZQho554CRt0ziFZ/pub?gid=91023610&single=true&output=csv",
     chefsDetails: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRH461lNEKHLiOt1PwiXBaHZaFvvZ40PBM4OmvGivX--VYyvd5MQZyqb-ByvsShOZQho554CRt0ziFZ/pub?gid=1137714254&single=true&output=csv",
+    events: "sheets/special-events.csv",
+    eventsDetails: "sheets/special-events-details.csv",
     footer: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRH461lNEKHLiOt1PwiXBaHZaFvvZ40PBM4OmvGivX--VYyvd5MQZyqb-ByvsShOZQho554CRt0ziFZ/pub?gid=564008384&single=true&output=csv",
     // The restaurant's existing apricity_wines sheet.
     wine: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSH5PMPgMOSJTzJ3FnKJmZxY3lI0loTNugZsmD6_U7PeT4LHiYJY75BtW-mFIgpeVbuDoZ8x724M6i1/pub?gid=652214147&single=true&output=csv"
   };
-  var NEEDS = { drinks: ["drinks"], wine: ["wine"], alacarte: ["alacarte"], tasting: ["tasting", "tastingPrices"], kids: ["kids", "tastingPrices"], chefs: ["chefs", "chefsDetails"] };
+  var NEEDS = { drinks: ["drinks"], wine: ["wine"], alacarte: ["alacarte"], tasting: ["tasting", "tastingPrices"], kids: ["kids", "tastingPrices"], chefs: ["chefs", "chefsDetails"], events: ["events", "eventsDetails"] };
 
   var CODES = { "V": "Vegetarian", "P-B": "Plant-based", "C": "Crustaceans", "Ce": "Celery", "D": "Dairy", "E": "Eggs", "F": "Fish", "P": "Peanuts",
     "G": "Gluten", "L": "Lupin", "N": "Nuts", "Mo": "Molluscs", "Mu": "Mustard", "S": "Soya", "SD": "Sulphur dioxide", "Se": "Sesame", "A": "Alcohol" };
@@ -331,13 +335,23 @@ details dd { margin: 0; }
   // The end-of-menu notes (Apriciation, the charity donation) come from the Footer tab; see footer().
   var TEXTSIZE = '<button class="textsize" type="button" data-textsize></button>', FOOT = TEXTSIZE;
   var ALLERGY_NOTE = '<p class="note">Allergies? Please tell your server before ordering. <button class="keylink" type="button" data-key>What the allergen codes mean</button></p>';
-  var TITLES = { drinks: "Drinks", wine: "Wine list", alacarte: "A la carte menu", tasting: "Tasting menus", kids: "Culinary Kids’ menu", chefs: "Chefs’ table menu" };
+  var TITLES = { drinks: "Drinks", wine: "Wine list", alacarte: "A la carte menu", tasting: "Tasting menus", kids: "Culinary Kids’ menu", chefs: "Chefs’ table menu", events: "Special event menu" };
 
   // ---------- which set of pages ----------
-  // chefs-table.html is this same page with <meta name="apricity-menu" content="chefs-table">: its own menu, message and
-  // start page, sharing Drinks and Wine. Elements marked data-mode show only in their set of pages.
-  var MODE = (document.querySelector('meta[name="apricity-menu"]') || {}).content === "chefs-table" ? "chefs" : "main";
-  document.querySelectorAll("[data-mode]").forEach(function (el) { el.hidden = el.dataset.mode !== MODE; });
+  // chefs-table.html and special-events.html are this same page with <meta name="apricity-menu" content="chefs-table">
+  // or "special-events": a set menu with its own start page and message, sharing Drinks and Wine, and no link to the
+  // main menus. Elements marked data-mode show only in the sets of pages listed; data-set elements take SET's labels.
+  var MODES = { "chefs-table": "chefs", "special-events": "events" };
+  var MODE = MODES[(document.querySelector('meta[name="apricity-menu"]') || {}).content] || "main";
+  var SET = {
+    chefs: { tab: "Chefs’ table", link: "Tonight’s menu", heading: "Tonight’s menu", welcome: "Chefs’ table", hint: "Chefs’ table" },
+    events: { tab: "Menu", link: "Menu", heading: "Menu", welcome: "Special event", hint: "Special event" }
+  }[MODE];
+  document.querySelectorAll("[data-mode]").forEach(function (el) { el.hidden = el.dataset.mode.split(" ").indexOf(MODE) < 0; });
+  if (SET) document.querySelectorAll("[data-set]").forEach(function (el) {
+    if (el.dataset.view) el.dataset.view = MODE;
+    el.textContent = SET[el.dataset.set];
+  });
 
   // ---------- loading the sheets ----------
   function parseCSV(text) {
@@ -391,7 +405,7 @@ details dd { margin: 0; }
   }
 
   // ---------- state ----------
-  var VIEWS = MODE === "chefs" ? ["home", "chefs", "drinks", "wine"] : ["home", "drinks", "wine", "alacarte", "tasting", "kids"];
+  var VIEWS = SET ? ["home", MODE, "drinks", "wine"] : ["home", "drinks", "wine", "alacarte", "tasting", "kids"];
   var state = { view: "home", plantOnly: false, courses: 7 };
   try { state.plantOnly = !!JSON.parse(localStorage.getItem("apricity-menu") || "{}").plantOnly; } catch (e) {}
 
@@ -451,11 +465,40 @@ details dd { margin: 0; }
     return '<button class="next" type="button" data-view="' + view + '"><span class="caps">' + label + "</span><span>" + hint + " →</span></button>";
   }
   function foodNext() {
-    return MODE === "chefs" ? next("chefs", "Tonight’s menu", "Chefs’ table") : next("alacarte", "Food menu", "A la carte & tasting");
+    return SET ? next(MODE, SET.link, SET.hint) : next("alacarte", "Food menu", "A la carte & tasting");
   }
-  // Chefs' table details tab: two columns, Item (Welcome, Date, Message) and Text.
+  // The set menus' details tabs: two columns, Item (Welcome, Date, Message, Price, Price note) and Text.
   function details(rows) {
     var o = {}; rows.forEach(function (r) { o[(r.item || "").toLowerCase()] = r.text || ""; }); return o;
+  }
+  function setDish(r) {
+    var dish = esc(r.dish) + codes(r.allergens) + (r.description ? '<span class="desc">' + esc(r.description) + "</span>" : "");
+    return r.supplement ? '<span class="with-supp"><span>' + dish + '</span><span class="supp">' + esc(money(r.supplement)) +
+      "<small> supplement</small></span></span>" : dish;
+  }
+  function setMenu(rows, detailRows) {
+    var info = details(detailRows), coded = rows.some(function (r) { return r.allergens; }), menu;
+    if (rows.some(function (r) { return r.course; })) {
+      var groups = groupBy(rows, "course"), choice = groups.some(function (g) { return g.rows.filter(function (r) { return r.dish; }).length > 1; });
+      menu = (choice ? '<p class="choose">Choose one dish from each course</p>' : "") + groups.map(function (g) {
+        var dishes = g.rows.filter(function (r) { return r.dish; });
+        return (g.title ? '<h3 class="caps course">' + esc(g.title) + "</h3>" : "") + (dishes.length ? '<ul class="opts">' + dishes.map(function (r, i) {
+          return "<li>" + (i ? '<span class="or">or </span>' : "") + setDish(r) + "</li>";
+        }).join("") + "</ul>" : "");
+      }).join("");
+    } else {
+      menu = '<ol class="courses" role="list">' + rows.map(function (r) {
+        return "<li><div>" + setDish(r) + "</div></li>";
+      }).join("") + "</ol>";
+    }
+    // A price, if the details tab gives one, as a quiet line at the end of the menu, with the price note after it.
+    var price = info.price ? '<p class="note set-price">Set menu ' + esc(money(info.price)) +
+      (info["price note"] ? " · " + esc(info["price note"]) : "") + "</p>" : "";
+    body.innerHTML = (coded ? ALLERGY_NOTE : '<p class="note">Allergies? Please tell your server before ordering.</p>') +
+      (info.message ? '<p class="event-inline">' + esc(info.message) + "</p>" : "") +
+      section("menu", SET.heading, menu, info.date) + price + next("drinks", "Drinks", "Cocktails, wine & more");
+    setChips([]);
+    foot.innerHTML = (coded ? ALLERGENS : "") + FOOT;
   }
   function setChips(nav, filter) {
     chips.innerHTML = (filter ? '<button class="chip" type="button" id="plant" aria-pressed="' + state.plantOnly + '">Plant-based</button><span class="sep" aria-hidden="true"></span>' : "") +
@@ -544,18 +587,11 @@ details dd { margin: 0; }
       body.innerHTML = ALLERGY_NOTE + simpleMenu(d.alacarte, true) + next("drinks", "Drinks", "Cocktails, wine & more");
       foot.innerHTML = ALLERGENS + FOOT;
     },
-    // Chefs' table tab: Dish | Description | Allergens | Show, one row per course, in the order they're served.
-    chefs: function (d) {
-      var info = details(d.chefsDetails), coded = d.chefs.some(function (r) { return r.allergens; });
-      var courses = '<ol class="courses" role="list">' + d.chefs.map(function (r) {
-        return "<li><div>" + esc(r.dish) + codes(r.allergens) + (r.description ? '<p class="desc">' + esc(r.description) + "</p>" : "") + "</div></li>";
-      }).join("") + "</ol>";
-      body.innerHTML = (coded ? ALLERGY_NOTE : '<p class="note">Allergies? Please tell your server.</p>') +
-        (info.message ? '<p class="event-inline">' + esc(info.message) + "</p>" : "") +
-        section("menu", "Tonight’s menu", courses, info.date) + next("drinks", "Drinks", "Cocktails, wine & more");
-      setChips([]);
-      foot.innerHTML = (coded ? ALLERGENS : "") + FOOT;
-    },
+    // The set menus: the Chefs table and Special events tabs, one row per dish in the order they're served:
+    // Course | Dish | Description | Allergens | Supplement | Show. Course is optional: left blank, the dishes show as a
+    // numbered list; filled in, dishes with the same course are grouped under it, with "or" between them, as on the tasting menu.
+    chefs: function (d) { setMenu(d.chefs, d.chefsDetails); },
+    events: function (d) { setMenu(d.events, d.eventsDetails); },
     // Tasting tab: Course | Dish | Allergens | Supplement | Courses (Both / 7 only) | Add to 5-course | Description | Price | Show
     // Prices tab: Menu | Price | Lunch & early dinner | Wine pairing | Non-alcoholic pairing | Pairing glasses | Note
     // From 3am to 4pm (London time) the tasting menus show their lunch price; the rest of the day, the dinner price.
@@ -669,7 +705,7 @@ details dd { margin: 0; }
     window.scrollTo(0, 0);
     if (home) {
       Object.keys(SHEETS).forEach(function (k) { load(k).catch(function () {}); });
-      if (MODE === "chefs") load("chefsDetails").then(function (rows) {
+      if (SET) load(MODE + "Details").then(function (rows) {
         var info = details(rows);
         if (info.welcome) $("#event-welcome").textContent = info.welcome;
         $("#event-date").textContent = info.date || "";
