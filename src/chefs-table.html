@@ -169,7 +169,7 @@ main:focus { outline: none; }
 .event-date { color: var(--mid); }
 /* The personal message in the Apricity blue, like the course headings, rather than heavy black. */
 .event-message, .event-inline { font-size: 1.375rem; font-weight: 600; letter-spacing: 0.04em; text-wrap: balance; color: var(--blue); }
-.event-message:empty, .event-date:empty { display: none; }
+.event-message:empty, .event-date:empty, .event-welcome:empty { display: none; }
 .event-inline { margin: 20px 0 0; text-align: center; }
 /* The Chefs' Table menu is centred: the allergy line, the heading with the date under it, and each course. */
 /* Snow on the set menus, turned on from the details tab. It falls behind the text, and never takes a tap. */
@@ -351,7 +351,7 @@ details dd { margin: 0; }
   var MODE = MODES[(document.querySelector('meta[name="apricity-menu"]') || {}).content] || "main";
   var SET = {
     chefs: { tab: "Chefs’ table", link: "Tonight’s menu", heading: "Tonight’s menu", welcome: "Chefs’ table", hint: "Chefs’ table" },
-    events: { tab: "Menu", link: "Menu", heading: "Menu", welcome: "Special event", hint: "Special event" }
+    events: { tab: "Menu", link: "Menu", heading: "Menu", welcome: "", hint: "Set menu" }
   }[MODE];
   document.querySelectorAll("[data-mode]").forEach(function (el) { el.hidden = el.dataset.mode.split(" ").indexOf(MODE) < 0; });
   if (SET) document.querySelectorAll("[data-set]").forEach(function (el) {
