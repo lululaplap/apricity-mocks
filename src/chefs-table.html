@@ -171,6 +171,9 @@ main:focus { outline: none; }
 .event-message, .event-inline { font-size: 1.375rem; font-weight: 600; letter-spacing: 0.04em; text-wrap: balance; color: var(--blue); }
 .event-message:empty, .event-date:empty { display: none; }
 .event-inline { margin: 20px 0 0; text-align: center; }
+/* The Chefs' Table menu is centred: the allergy line, the heading with the date under it, and each course. */
+.centred { text-align: center; }
+.centred .section h2 { flex-direction: column; align-items: center; }
 .set-price { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule); }
 /* A fixed set menu: one dish per line, in bold, with a rule between dishes and no numbers. */
 .courses { list-style: none; margin: 0; padding: 0; }
@@ -511,9 +514,9 @@ details dd { margin: 0; }
     // A price, if the details tab gives one, as a quiet line at the end of the menu, with the price note after it.
     var price = info.price ? '<p class="note set-price">Set menu ' + esc(money(info.price)) +
       (info["price note"] ? " · " + esc(info["price note"]) : "") + "</p>" : "";
-    body.innerHTML = (coded ? ALLERGY_NOTE : '<p class="note">Allergies? Please tell your server before ordering.</p>') +
-      (info.message ? '<p class="event-inline">' + esc(info.message) + "</p>" : "") +
-      section("menu", SET.heading, menu, info.date) + price + next("drinks", "Drinks", "Cocktails, wine & more");
+    var content = (coded ? ALLERGY_NOTE : '<p class="note">Allergies? Please tell your server before ordering.</p>') +
+      (info.message ? '<p class="event-inline">' + esc(info.message) + "</p>" : "") + section("menu", SET.heading, menu, info.date) + price;
+    body.innerHTML = (MODE === "chefs" ? '<div class="centred">' + content + "</div>" : content) + next("drinks", "Drinks", "Cocktails, wine & more");
     setChips([], filter);
     foot.innerHTML = (coded ? ALLERGENS : "") + FOOT;
   }
