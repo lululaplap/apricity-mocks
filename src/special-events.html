@@ -299,7 +299,7 @@ details dd { margin: 0; }
     <button type="button" data-view="tasting" data-courses="7">Tasting menus</button>
     <button type="button" data-view="kids">Kids’ menu</button>
   </nav>
-  <p class="note">Allergies? Please tell your server before ordering.</p>
+  <p class="note" data-mode="main events">Allergies? Please tell your server before ordering.</p>
   <button class="textsize" type="button" data-textsize>Larger text</button>
 </main>
 
@@ -518,7 +518,8 @@ details dd { margin: 0; }
     // A price, if the details tab gives one, as a quiet line at the end of the menu, with the price note after it.
     var price = info.price ? '<p class="note set-price">Set menu ' + esc(money(info.price)) +
       (info["price note"] ? " · " + esc(info["price note"]) : "") + "</p>" : "";
-    var content = (coded ? ALLERGY_NOTE : '<p class="note">Allergies? Please tell your server before ordering.</p>') +
+    // The Chefs' Table has no allergy line: the chefs talk the guests through dietary needs. Its allergen key stays at the end.
+    var content = (MODE === "chefs" ? "" : coded ? ALLERGY_NOTE : '<p class="note">Allergies? Please tell your server before ordering.</p>') +
       (info.message ? '<p class="event-inline">' + esc(info.message) + "</p>" : "") + section("menu", SET.heading, menu, info.date) + price;
     body.innerHTML = (MODE === "chefs" ? '<div class="centred">' + content + "</div>" : content) + next("drinks", "Drinks", "Cocktails, wine & more");
     setChips([], filter);
