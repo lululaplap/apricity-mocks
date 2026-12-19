@@ -43,7 +43,10 @@ The menu guests see after scanning the QR code is read from the **Apricity menus
 ## Setting up the Chefs' Table for a booking
 
 1. In **Chefs table details**, type the date (for example `Saturday 24th October`) and the guests' message (for example `HAPPY 50th BIRTHDAY NICK!`). Leave *Message* blank for no message.
-2. In **Chefs table**, list tonight's courses in the order they're served, one per row. Add allergen codes if you have them; the allergen key then appears automatically.
+2. In **Chefs table**, list tonight's courses in the order they're served, one dish per row:
+   - *Course*: a name for the course, as on the **Tasting** tab (for example `Starter`, `Main`, `Dessert`). Guests don't see it; it ties a course's dishes together.
+   - *Option*: `Main` for the dish everyone is served, or `Alternative` for a dish for other diets (for example a vegan main). Put each alternative on the row after its main dish, with the same *Course*. It shows in italics under the main dish, starting "or".
+   - *Dish*, and optionally *Description* and *Allergens*. With allergen codes, the allergen key appears automatically.
 3. After the booking, clear the message so the next guests don't see it.
 
 ## Setting up a special event
@@ -66,7 +69,7 @@ The special events menu is its own page with its own QR code. Like the Chefs' Ta
    - (Leave *Course* blank on every row and the dishes show one per line, like the Chefs' Table.)
 3. After the event, type `no` in the *Show* column of each dish, or clear the tab, ready for the next one.
 
-The Chefs' Table tabs work the same way: **Chefs table** can also have *Course* and *Supplement* columns, and **Chefs table details** can also have *Price* and *Price note* rows.
+**Chefs table details** can also have *Price* and *Price note* rows, as for special events.
 
 ## Column guide
 

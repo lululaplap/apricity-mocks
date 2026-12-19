@@ -1,11 +1,15 @@
-Dish,Description,Allergens,Show
-Canapés,,,yes
-Homemade Wildfarmed sourdough bread,,,yes
-"London butterhead lettuce, miso, pickled shallots, crispy kale",,,yes
-"Slow-cooked ox tongue terrine, beetroot ketchup, mustard mayo",,,yes
-"Black pearl & shiitake mushrooms, Jerusalem artichoke, koji, 'XO'",,,yes
-"Pollack, celeriac puree, scallop coral sauce",,,yes
-"Partridge, roast carrot, marrow fat pea",,,yes
-"Hafod & Ogleshield cheese custard, apple loaf, pickled blackberries",,,yes
-Pre dessert,,,yes
-"Baked Win-Win milk choc' mousse, brown sugar & miso custard",,,yes
+Course,Option,Dish,Description,Allergens,Show
+Canapés,Main,Canapés,,,yes
+Bread,Main,Homemade Wildfarmed sourdough bread,,,yes
+Salad,Main,"London butterhead lettuce, miso, pickled shallots, crispy kale",,,yes
+Starter,Main,"Slow-cooked ox tongue terrine, beetroot ketchup, mustard mayo",,,yes
+Starter,Alternative,"Roasted Sussex carrot, vadouvan, carrot top pesto, Bombay mix",,"P-B, Mu",yes
+Mushrooms,Main,"Black pearl & shiitake mushrooms, Jerusalem artichoke, koji, 'XO'",,,yes
+Fish,Main,"Pollack, celeriac puree, scallop coral sauce",,,yes
+Main,Main,"Partridge, roast carrot, marrow fat pea",,,yes
+Main,Alternative,"Flourish beetroot, black barley, smoked emulsion, sunflower seed granola",,"P-B, G",yes
+Cheese,Main,"Hafod & Ogleshield cheese custard, apple loaf, pickled blackberries",,,yes
+Cheese,Alternative,"Koji cashew cheese, apple loaf, pickled blackberries",,"P-B, N, G",yes
+Pre dessert,Main,Pre dessert,,,yes
+Dessert,Main,"Baked Win-Win milk choc' mousse, brown sugar & miso custard",,,yes
+Dessert,Alternative,"Basil panna cotta, sesame crumb, apple sorbet",,"P-B, Se",yes

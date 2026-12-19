@@ -4,7 +4,7 @@
 <meta name="color-scheme" content="only light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 /* Layout: a bare splash (wordmark + four menu links) leads to the menus: one sticky header (wordmark, four tabs, section chips) over a single peach column.
    Readability floor for older guests: no text under 14px, regular weight or heavier, contrast of at least 6.7:1, tap targets of at least 44px.
@@ -176,6 +176,8 @@ main:focus { outline: none; }
 .courses { list-style: none; margin: 0; padding: 0; }
 .courses li { padding: 14px 0; border-bottom: 1px solid var(--rule); font-weight: 600; }
 .courses li:last-child { border-bottom: 0; }
+/* A dish for other diets (a vegan main, say), in italics under the course's main dish. */
+.courses .alt { display: block; margin-top: 6px; font-style: italic; font-weight: 400; color: var(--mid); }
 .courses .desc { display: block; margin: 2px 0 0; color: var(--mid); font-size: 0.9375rem; font-weight: 400; }
 
 /* tasting */
@@ -470,7 +472,26 @@ details dd { margin: 0; }
   }
   function setMenu(rows, detailRows) {
     var info = details(detailRows), coded = rows.some(function (r) { return r.allergens; }), menu, filter = false;
-    if (rows.some(function (r) { return r.course; })) {
+    if (rows.some(function (r) { return r.option; })) {
+      // With an Option column (the Chefs' Table): one line per course, no course headings. The course's Main dish is in
+      // bold; its other dishes (Option "Alternative", for other diets) follow in italics underneath. A row with no
+      // Course is a course of its own; a blank Option counts as Main.
+      var order = [], byCourse = {};
+      rows.forEach(function (r, i) {
+        var k = r.course ? "c:" + r.course.toLowerCase() : "r:" + i;
+        if (!byCourse[k]) { byCourse[k] = []; order.push(k); }
+        if (r.dish) byCourse[k].push(r);
+      });
+      menu = '<ol class="courses" role="list">' + order.map(function (k) {
+        var dishes = byCourse[k], isMain = function (r) { return !r.option || /^main/i.test(r.option); };
+        var mains = dishes.filter(isMain), alts = dishes.filter(function (r) { return !isMain(r); });
+        if (!mains.length) mains = alts.splice(0, 1);
+        if (!mains.length) return "";
+        return "<li><div>" + mains.map(setDish).join("<br>") + alts.map(function (r) {
+          return '<span class="alt">or ' + setDish(r) + "</span>";
+        }).join("") + "</div></li>";
+      }).join("") + "</ol>";
+    } else if (rows.some(function (r) { return r.course; })) {
       var groups = groupBy(rows, "course"), choice = groups.some(function (g) { return g.rows.filter(function (r) { return r.dish; }).length > 1; });
       // As on the tasting menu: with choices to make, the Plant-based button shows each course's plant-based dish only.
       // A course with one dish is served to everyone, so the filter leaves it alone.
