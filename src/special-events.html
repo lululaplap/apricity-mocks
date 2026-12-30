@@ -142,6 +142,8 @@ main:focus { outline: none; }
 .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
 .item:last-child { border-bottom: 0; }
 .item .name { min-width: 0; font-weight: 600; }
+/* A priced list inside a set menu (the pairings): no rules between the lines. */
+.items.plain .item { border-bottom: 0; padding: 8px 0; }
 .item .desc { grid-column: 1; color: var(--mid); font-size: 0.9375rem; margin: 0; }
 .price { grid-column: 2; grid-row: 1 / span 2; align-self: start; white-space: nowrap; text-align: right; font-weight: 600; font-variant-numeric: lining-nums; }
 .price small { display: block; color: var(--light); font-size: 0.875rem; font-weight: 400; }
@@ -520,8 +522,8 @@ details dd { margin: 0; }
       menu = (choice ? '<p class="choose">Choose one dish from each course</p>' : "") + groups.map(function (g) {
         var dishes = g.rows.filter(function (r) { return r.dish; });
         if (priced(g)) {
-          // Priced list: the price on the right of each line, no "or" between them, and the plant-based filter leaves it alone.
-          return '<h3 class="caps course">' + esc(g.title) + "</h3>" + list(dishes.map(rowItem));
+          // Priced list: the price on the right of each line, no "or" or rules between them, and the plant-based filter leaves it alone.
+          return '<h3 class="caps course">' + esc(g.title) + "</h3>" + list(dishes.map(rowItem)).replace('class="items"', 'class="items plain"');
         }
         // A supplement on every dish of a course (the cheese course) is the course's own: it shows once, beside the
         // course heading, as on the tasting menu's 5-course cheese course. The tasting tab's "Add to 5-course"
