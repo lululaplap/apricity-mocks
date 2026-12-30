@@ -519,12 +519,18 @@ details dd { margin: 0; }
         pre += untitled(g.rows.filter(function (r) { return r.dish; }));
         return false;
       });
-      var choice = groups.some(function (g) { return g.rows.filter(function (r) { return r.dish; }).length > 1; });
+      // A course where every dish has its own Price (the drinks pairings) isn't a choice of courses: it's a priced list.
+      function priced(g) { var d = g.rows.filter(function (r) { return r.dish; }); return d.length > 0 && d.every(function (r) { return r.price; }); }
+      var choice = groups.some(function (g) { return !priced(g) && g.rows.filter(function (r) { return r.dish; }).length > 1; });
       // As on the tasting menu: with choices to make, the Plant-based button shows each course's plant-based dish only.
       // A course with one dish is served to everyone, so the filter leaves it alone.
       filter = choice && rows.some(isPB);
       menu = (choice ? '<p class="choose">Choose one dish from each course</p>' : "") + groups.map(function (g) {
         var dishes = g.rows.filter(function (r) { return r.dish; });
+        if (priced(g)) {
+          // Priced list: the price on the right of each line, no "or" between them, and the plant-based filter leaves it alone.
+          return '<h3 class="caps course">' + esc(g.title) + "</h3>" + list(dishes.map(rowItem));
+        }
         // A supplement on every dish of a course (the cheese course) is the course's own: it shows once, beside the
         // course heading, as on the tasting menu's 5-course cheese course. The tasting tab's "Add to 5-course"
         // column counts as a supplement too, so rows copied from it keep theirs.
